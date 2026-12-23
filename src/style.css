@@ -337,3 +337,43 @@ html[lang="ta"] h1 {
     padding-top: 16px;
   }
 }
+.admin form,
+.chooser form {
+  margin: 20px 0;
+  padding: 16px;
+  background: var(--cream);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.admin form > *,
+.chooser form > * {
+  margin: 6px;
+}
+.matrix {
+  overflow: auto;
+  max-height: 58vh;
+  margin: 16px 0;
+}
+.matrix thead {
+  position: sticky;
+  top: 0;
+}
+.matrix select {
+  display: block;
+  width: 180px;
+  margin-top: 8px;
+}
+.matrix input {
+  width: 20px;
+  height: 20px;
+  margin-right: 22px;
+  accent-color: var(--ink);
+}
+.admin details,
+.admin span {
+  overflow-wrap: anywhere;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

@@ -21,16 +21,82 @@ test("mobile menu and halls", async ({ page }) => {
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(375);
 });
-test("direct dashboard and scoped modules", async ({ page }) => {
+
+test("no guest dashboards or Ambai", async ({ page }) => {
   await page.goto("/admin/pap/dashboard");
-  await expect(page.getByText("Bookings")).toBeVisible();
-  await page.getByRole("searchbox").fill("zz");
-  await expect(page.getByText("No matching modules")).toBeVisible();
-  await page.getByRole("combobox").selectOption("iss");
-  await expect(page.getByText("Members")).toBeVisible();
   await expect(page.getByText("Bookings")).toHaveCount(0);
-  await page.getByRole("button", { name: "Navigation" }).click();
-  await expect(page.locator("nav")).toHaveCount(0);
+  await expect(
+    page.getByText(/Sign-in is not configured|Send sign-in link/),
+  ).toBeVisible();
   await page.goto("/admin/amb/dashboard");
-  await expect(page.locator("h1")).toHaveText("Page not found");
+  await expect(page.getByText("Page not found")).toBeVisible();
+});
+test("scoped matrix, template limits and current-grant refresh", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const encode = (value: object) =>
+      btoa(JSON.stringify(value)).replace(/=/g, "");
+    const exp = Math.floor(Date.now() / 1000) + 3600;
+    localStorage.setItem(
+      "sb-127-auth-token",
+      JSON.stringify({
+        access_token:
+          encode({ alg: "HS256" }) +
+          "." +
+          encode({ aal: "aal2", exp, sub: "manager" }) +
+          ".YWJj",
+        refresh_token: "synthetic",
+        expires_at: exp,
+        user: { id: "manager", email: "manager@example.test" },
+      }),
+    );
+  });
+  let revoked = false;
+  await page.route("http://127.0.0.1:54321/**", (route) => {
+    const req = route.request();
+    const user = { id: "manager", email: "manager@example.test", factors: [] };
+    const scope = {
+      org: "iss",
+      rights: ["users.manage", "members.view"],
+      catalog: ["members.view", "events.view"],
+      delegable: ["members.view"],
+      people: [
+        {
+          org: "iss",
+          person: "other",
+          email: "other@example.test",
+          enabled: true,
+          status: "active",
+          version: 1,
+          rights: [],
+          delegable: [],
+        },
+      ],
+      history: null,
+    };
+    return route.fulfill({
+      json: req.url().endsWith("isss_context")
+        ? revoked
+          ? []
+          : [scope]
+        : user,
+    });
+  });
+  await page.goto("/admin/iss/dashboard");
+  await expect(page.getByText("Members", { exact: true })).toBeVisible({
+    timeout: 15000,
+  });
+  await page.getByLabel("Manage user").selectOption("other");
+  await page.getByLabel("Copy iss").selectOption({ label: "Committee Member" });
+  await expect(
+    page.getByLabel("iss members.view", { exact: true }),
+  ).toBeChecked();
+  await expect(
+    page.getByLabel("iss events.view", { exact: true }),
+  ).toBeDisabled();
+  revoked = true;
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await expect(page.getByText("Access denied")).toBeVisible();
+  await expect(page.getByText("Members", { exact: true })).toHaveCount(0);
 });

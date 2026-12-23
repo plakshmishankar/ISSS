@@ -64,10 +64,19 @@ export function Table({
     </table>
   );
 }
-export function Directory({ org, l }: { org: Org; l: number }) {
+export function Directory({
+  org,
+  l,
+  rights,
+}: {
+  org: Org;
+  l: number;
+  rights: string[];
+}) {
   const [query, setQuery] = useState("");
   const [asc, setAsc] = useState(true);
   const rows = modules[org]
+    .filter((row) => rights.includes(row[0].toLowerCase() + ".view"))
     .map((row) => row[l])
     .filter((name) => name.toLowerCase().includes(query.trim().toLowerCase()))
     .sort((a, b) => a.localeCompare(b, l ? "ta" : "en") * (asc ? 1 : -1));

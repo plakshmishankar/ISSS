@@ -1,5 +1,5 @@
 ﻿# Handoff — 2026-12-23
 
-Phase 01 complete locally. See PROGRESS.md for results and README.md for commands. Preview with npm run preview -- --host 127.0.0.1 --port 4173. Routes: /, /admin, /admin/iss/dashboard and /admin/pap/dashboard. Synthetic preview only; route recognition is not authorisation. No remote, deployment, legacy snapshot or Supabase connection configured.
+Phase 02 local implementation and automated checks complete; acceptance pending. See PROGRESS.md for evidence and PERMISSIONS.md for setup. The unconfigured build intentionally denies admin access. No legacy or production connection.
 
-Await Phase 02 approval. Then review PERMISSIONS.md, confirm new isolated targets and initial admin policy before provisioning. Replace guest previews with authenticated, grant-checked access. Keep AMB external only. Branding, Tamil wording and external destination remain provisional or unset.
+Next: confirm a dedicated ISSS Supabase development target, initial owner per organisation, delegation and recovery policy. Validate the migration, Edge Function, invitation delivery, TOTP and real PostgREST negative cases there before closing Phase 02. Do not start Phase 03 without separate approval.
