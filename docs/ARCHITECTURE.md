@@ -21,3 +21,14 @@ React + Vite + TypeScript modular monolith. Feature folders own pages, validatio
 ## Delivery
 
 Separate local development, disposable CI test and production Supabase targets, credentials and Cloudflare configurations. Track ordered migrations; verify target against environment allowlist before applying, never link legacy. Browser gets only public URL and publishable key. GitHub Actions: clean install, lint, typecheck, Vitest, fresh local migration/RLS tests, build and Playwright. Isolate previews from production secrets. Cloudflare Pages serves Vite output with deep-link fallback; published metadata may use a Pages Function. Before release rehearse restore, review migrations and UAT, verify quotas and obtain approval. Roll back static deployment to prior compatible build; use tested forward fixes or approved restore for data.
+
+## Phase 03 implementation
+
+[Finance migration](../supabase/migrations/202612230002_finance.sql) follows identity. Private tables use default-deny RLS and composite tenant keys. Authenticated callers use only these RPCs:
+
+- isss_submit: supply a stable UUID per organisation and immutable entry terms, including ISO date and an exact decimal string. Same maker and identical payload return the original key; reuse with different terms fails.
+- isss_decide: a different user approves or rejects once, with a reason. A rejected request cannot post. Submit corrections under a new key.
+- isss_post: lock the request, check live execution rights and approval, validate the period and accounts, allocate numbers and append the journal and audit in one transaction. Repeating a successful post returns the original record. Reversal requests require finance.reverse, swap both accounts and retain the original amount. Only one posted reversal per original.
+- isss_ledger: finance.view only, up to 100 entries per organisation and fiscal period after a journal number. Amounts return as text. The private journal_lines view derives balanced positive debit and negative credit from one immutable request.
+
+Numbers are scoped by organisation, fiscal period and series. Booking allocation remains internal for Phase 04. Receipt numbers are optional; receipt rendering comes later. No live periods, accounts, currencies or balances are seeded. Current design supports two-leg postings, two decimal places and mandatory independent approval; confirm fiscal and currency settings before operational use. Cross-organisation transfers are not enabled.

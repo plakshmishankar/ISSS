@@ -1,5 +1,5 @@
 ﻿# Handoff — 2026-12-23
 
-Phase 02 local implementation and automated checks complete; acceptance pending. See PROGRESS.md for evidence and PERMISSIONS.md for setup. The unconfigured build intentionally denies admin access. No legacy or production connection.
+Phase 03 local database gate passed. See PROGRESS.md for evidence and ARCHITECTURE.md for the RPC contract. No remote migration or financial configuration applied. Phase 02 still needs verified isolated Supabase Auth, invitation, TOTP and PostgREST checks per PERMISSIONS.md.
 
-Next: confirm a dedicated ISSS Supabase development target, initial owner per organisation, delegation and recovery policy. Validate the migration, Edge Function, invitation delivery, TOTP and real PostgREST negative cases there before closing Phase 02. Do not start Phase 03 without separate approval.
+Stop for Phase 04 approval. Next: Papanasam bookings with synthetic rules, scoped availability constraints and booking numbers allocated inside the booking transaction. Keep Ambai external only.
