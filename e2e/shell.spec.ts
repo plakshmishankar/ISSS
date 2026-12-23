@@ -378,3 +378,71 @@ test("editor reorders blocks and previews without publishing", async ({
   await expect(page.locator("#publisher [role=status]")).toHaveText("Saved");
   expect(writes).toBe(1);
 });
+test("editor rejects mislabeled files and previews a private upload through the media function", async ({
+  page,
+}) => {
+  await authenticate(page);
+  const png = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
+    "base64",
+  );
+  let uploaded = "";
+  await page.route("http://127.0.0.1:54321/**", (route) => {
+    const req = route.request();
+    const path = new URL(req.url()).pathname;
+    if (path.endsWith("/isss_context"))
+      return route.fulfill({
+        json: [
+          {
+            org: "iss",
+            rights: ["content.view", "content.create"],
+            people: null,
+            history: null,
+          },
+        ],
+      });
+    if (path.endsWith("/isss_revisions")) return route.fulfill({ json: [] });
+    if (path.startsWith("/storage/v1/object/isss-content/")) {
+      expect(req.method()).toBe("POST");
+      expect(req.headers()["x-upsert"]).toBe("false");
+      expect(req.postDataBuffer()?.includes(png)).toBe(true);
+      uploaded = path.split("/").pop()!;
+      return route.fulfill({ json: { Key: "isss-content/" + uploaded } });
+    }
+    if (path.endsWith("/content-media")) {
+      expect(req.postDataJSON()).toEqual({ asset: uploaded, preview: true });
+      return route.fulfill({
+        contentType: "application/octet-stream",
+        body: png,
+      });
+    }
+    return route.fulfill({
+      json: { id: "manager", email: "manager@example.test", factors: [] },
+    });
+  });
+  await page.goto("/admin/iss/dashboard");
+  await page.getByLabel("Block type").selectOption("image");
+  await page.getByLabel("Accessible label").fill("Fixture");
+  const input = page.locator("#publisher input[type=file]");
+  await input.setInputFiles({
+    name: "invalid.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("not an image"),
+  });
+  await expect(page.locator("#publisher [role=status]")).toContainText(
+    "do not match",
+  );
+  expect(uploaded).toBe("");
+  await input.setInputFiles({
+    name: "test.png",
+    mimeType: "image/png",
+    buffer: png,
+  });
+  await expect(page.locator("#publisher [role=status]")).toHaveText("Uploaded");
+  expect(uploaded).toMatch(/^[a-f0-9-]{36}[.]png$/);
+  await page.getByRole("button", { name: "Preview" }).click();
+  await expect(page.getByAltText("Fixture")).toHaveJSProperty(
+    "naturalWidth",
+    1,
+  );
+});

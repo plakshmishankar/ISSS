@@ -60,3 +60,11 @@ Editors submit for review. A different user approves before publication. Schedul
 Use an isolated ISSS target. Apply the migration and deploy the [content-media function](../supabase/functions/content-media/index.ts) with its [function configuration](../supabase/config.toml). The bucket is private; browser insert only, 5 MiB maximum. No public Storage reads or signed links. The function checks publication or the caller's editor permission before downloading, verifies file signatures and serves non-cacheable bytes. Review file contents before approval; signature checks are not malware scanning. Verify that no unrelated broad Storage policies grant access. Test anonymous and editor downloads, withdrawal and expiry against the actual development service.
 
 For server-rendered sharing tags, provide the public VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY to Cloudflare Pages Functions as well as the build. [Middleware](../functions/_middleware.ts) requests only published metadata, escapes it and disables caching. No service credentials in Pages or the frontend. The public shell uses neutral fallbacks until approved text, contact details, hall facilities and photographs are supplied.
+
+**Development deployment status:** Before deploying the invitation function or changing Auth settings, verify that the hosted project name and reference match the approved ISSS development configuration. The local reference matched, but the hosted lookup failed; this attempt made no remote changes. See [build log](BUILD_LOG.md).
+
+Live retry: the verified development invite endpoint is reachable, but the CLI deployment did not complete successfully. Check the hosted function version before treating the checkout as deployed.
+
+CLI authentication remains unverified after an alternate-resolver retry. Use authenticated access to the approved development project to reconcile the deployed invite version before proceeding with Auth changes.
+
+The owner reported manual invite deployment. The verified development endpoint returns 200 for preflight and 403 for POST without caller credentials. Verify the deployed version in the Dashboard and complete authorized invitation testing before closing the gate.

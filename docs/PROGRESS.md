@@ -42,3 +42,21 @@ Read-only remote check: hall RPC denied anonymous access (42501); new cashbook R
 Added bilingual public routes, hall links, ordered content blocks, preview, review and publication lifecycle, private media delivery and sharing metadata. npm run lint and npm run build including TypeScript passed. npm test -- --no-file-parallelism: 13/13, including PostgreSQL with simulated Auth and Storage tables and escaped Pages metadata. npm run e2e: 8/8 Chromium with simulated API responses. Fixed transient Windows test cluster cleanup and isolated public fallback responses in browser tests.
 
 Remote read-only checks: cashbook denied anonymous access (42501); public page RPC missing (PGRST202). No remote migrations, publication or deployment. Actual Storage, Edge delivery, authenticated publishing and hosted previews still require development integration checks.
+
+## 2026-12-23 â€” Phase 06 hosted verification: incomplete
+
+Verified deployed CMS objects, RLS/grants, private bucket and Edge denial behaviour on sangam-dev. No accounts, assignments, objects or published revisions available. Public signup is enabled; invite function not listed. Added pre-upload signature validation and browser coverage. Lint, build, 13/13 local tests and 9/9 browser tests passed. See [build log](BUILD_LOG.md) for precise evidence and limitations. No remote changes. Do not mark live acceptance passed.
+
+## Phase 06 — live acceptance blocked
+
+Owner approved development-only deployment and testing. Local reference match passed; the hosted project lookup failed twice. No remote writes or new acceptance results. Phase 06 remains open; Phase 07 has not started. See [build log](BUILD_LOG.md).
+
+Live retry: verified the development target against local configuration. Invite responds but deployment was not confirmed; signup is still enabled. Privileged live acceptance remains blocked. See [build log](BUILD_LOG.md).
+
+Owner confirmed the development reference and permanent administrator identity. CLI authentication remains unverified; bootstrap and authenticated acceptance are pending access to the project. See [build log](BUILD_LOG.md).
+
+Manual invite deployment reported by owner. Hosted endpoint smoke checks passed (OPTIONS 200; unauthenticated POST 403). Admin bootstrap, login, signup lockdown and authenticated acceptance are pending. See [manual bootstrap](PERMISSIONS.md#phase-06-manual-bootstrap-sangam-dev-only).
+
+## 2026-12-24 - Development Auth callback and launch scripts
+
+Pinned the Windows start/stop scripts to http://127.0.0.1:4173 and documented /admin as the Supabase fallback and explicit redirect. Implemented invite/recovery password setup, expired-link guidance, password and email-link sign-in, and interrupted TOTP enrolment handling while preserving the AAL2 gate and no-auto-signup behavior. Smoke-tested launch, HTTP 200 on /admin, and stop. Lint, TypeScript/Vite build, Vitest 13/13 and Playwright 12/12 passed. Playwright used mocked Auth responses; live email delivery, MFA verification, signup lockdown, and Phase 06 completion remain pending. No remote changes.

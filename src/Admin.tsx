@@ -1,7 +1,13 @@
-﻿import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { PanelLeft } from "lucide-react";
 import { adminOrg, orgs } from "./config";
-import { client, type Scope } from "./identity";
+import {
+  authRedirect,
+  callbackError,
+  client,
+  isPasswordCallback,
+  type Scope,
+} from "./identity";
 import Access from "./Access";
 import Publisher from "./Publisher";
 import Cashbook from "./Cashbook";
@@ -22,7 +28,22 @@ export default function Admin({
   );
   const [scopes, setScopes] = useState<Scope[] | null>(null);
   const [busy, setBusy] = useState(!!client);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(
+    callbackError === "otp_expired"
+      ? l
+        ? "இணைப்பு காலாவதியானது. புதிய அழைப்பிற்கு நிர்வாகியை அணுகவும்."
+        : "This email link expired or was already used. Request a fresh invitation from your administrator, or use password recovery if you already accepted it."
+      : callbackError
+        ? l
+          ? "மின்னஞ்சல் இணைப்பு செல்லாது."
+          : "This email link is invalid. Request a new link."
+        : "",
+  );
+  const [passwordRequired, setPasswordRequired] = useState(false);
+  const passwordSaved = useRef(false);
+  const [signInMode, setSignInMode] = useState<
+    "link" | "password" | "recovery"
+  >("link");
   const [factor, setFactor] = useState<{ id: string; qr?: string }>();
   const failed = l
     ? "சரிபார்ப்பு தோல்வி. மீண்டும் முயலவும்."
@@ -42,6 +63,7 @@ export default function Admin({
           setSession(null);
           setScopes(null);
           setFactor(undefined);
+          setPasswordRequired(false);
           return;
         }
         const user = data.session.user;
@@ -51,6 +73,16 @@ export default function Admin({
           activeUser = user.id;
         }
         setSession({ email: user.email ?? "", id: user.id });
+        if (
+          !passwordSaved.current &&
+          (isPasswordCallback(data.session.access_token) ||
+            sessionStorage.getItem("isss-password-setup") === user.id)
+        ) {
+          sessionStorage.setItem("isss-password-setup", user.id);
+          setPasswordRequired(true);
+          setScopes(null);
+          return;
+        }
         const assurance = await api.auth.mfa.getAuthenticatorAssuranceLevel();
         if (current !== request) return;
         if (assurance.error) throw assurance.error;
@@ -77,18 +109,26 @@ export default function Admin({
         if (current === request) setBusy(false);
       }
     }
-    const { data } = api.auth.onAuthStateChange((event) => {
+    let refreshTimer: ReturnType<typeof setTimeout>;
+    const { data } = api.auth.onAuthStateChange((event, authSession) => {
+      if (event === "PASSWORD_RECOVERY" && authSession) {
+        sessionStorage.setItem("isss-password-setup", authSession.user.id);
+        setPasswordRequired(true);
+        setScopes(null);
+      }
       if (event === "SIGNED_OUT") {
         setScopes(null);
         setFactor(undefined);
       }
-      setTimeout(refresh, 0);
+      clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(refresh, 0);
     });
     const timer = setInterval(refresh, 30000);
     window.addEventListener("focus", refresh);
     return () => {
       request++;
       data.subscription.unsubscribe();
+      clearTimeout(refreshTimer);
       clearInterval(timer);
       window.removeEventListener("focus", refresh);
     };
@@ -126,23 +166,97 @@ export default function Admin({
           : "Sign-in is not configured for this environment."}
       </p>,
     );
+  const api = client;
   if (busy) return frame(<p>…</p>);
+  if (passwordRequired && session)
+    return frame(
+      <form
+        onSubmit={async (event) => {
+          event.preventDefault();
+          const values = new FormData(event.currentTarget);
+          const password = String(values.get("password"));
+          if (password !== values.get("confirmation")) {
+            setMessage(
+              l ? "கடவுச்சொற்கள் பொருந்தவில்லை." : "Passwords do not match.",
+            );
+            return;
+          }
+          setBusy(true);
+          try {
+            const { error } = await api.auth.updateUser({ password });
+            if (error) throw error;
+            passwordSaved.current = true;
+            sessionStorage.removeItem("isss-password-setup");
+            location.replace(authRedirect());
+          } catch {
+            setMessage(
+              l
+                ? "கடவுச்சொல்லைச் சேமிக்க முடியவில்லை."
+                : "Could not save your password. Check the password requirements or request a fresh link.",
+            );
+            setBusy(false);
+          }
+        }}
+      >
+        <label>
+          {l ? "புதிய கடவுச்சொல்" : "New password"}{" "}
+          <input
+            name="password"
+            type="password"
+            autoComplete="new-password"
+            minLength={8}
+            required
+          />
+        </label>
+        <label>
+          {l ? "கடவுச்சொல்லை உறுதிப்படுத்தவும்" : "Confirm password"}{" "}
+          <input
+            name="confirmation"
+            type="password"
+            autoComplete="new-password"
+            minLength={8}
+            required
+          />
+        </label>
+        <button className="btn">
+          {l ? "கடவுச்சொல்லைச் சேமி" : "Save password"}
+        </button>
+      </form>,
+    );
   if (!scopes)
     return frame(
       <form
         onSubmit={async (e) => {
           e.preventDefault();
-          const value = String(
-            new FormData(e.currentTarget).get("value"),
-          ).trim();
+          const values = new FormData(e.currentTarget);
+          const value = String(values.get("value")).trim();
           setBusy(true);
           try {
             if (!session) {
-              const { error } = await client!.auth.signInWithOtp({
+              if (signInMode === "recovery") {
+                await api.auth.resetPasswordForEmail(value, {
+                  redirectTo: authRedirect(),
+                });
+                setMessage(
+                  l
+                    ? "மின்னஞ்சலைச் சரிபார்க்கவும்."
+                    : "If this account can recover its password, a link will arrive by email.",
+                );
+                return;
+              }
+              if (signInMode === "password") {
+                const { error } = await api.auth.signInWithPassword({
+                  email: value,
+                  password: String(values.get("password")),
+                });
+                if (error) throw error;
+                return;
+              }
+              const { error } = await api.auth.signInWithOtp({
                 email: value,
                 options: {
                   shouldCreateUser: false,
-                  emailRedirectTo: location.origin + "/admin",
+                  emailRedirectTo: authRedirect(),
                 },
               });
               if (error) throw error;
@@ -152,14 +266,26 @@ export default function Admin({
                   : "Check your email for a sign-in link.",
               );
             } else if (!factor) {
-              const { data, error } = await client!.auth.mfa.enroll({
+              const { data: existing, error: listError } =
+                await api.auth.mfa.listFactors();
+              if (listError) throw listError;
+              for (const pending of existing.all.filter(
+                (item) =>
+                  item.factor_type === "totp" && item.status === "unverified",
+              )) {
+                const { error } = await api.auth.mfa.unenroll({
+                  factorId: pending.id,
+                });
+                if (error) throw error;
+              }
+              const { data, error } = await api.auth.mfa.enroll({
                 factorType: "totp",
                 issuer: "ISSS",
               });
               if (error) throw error;
               setFactor({ id: data.id, qr: data.totp.qr_code });
             } else {
-              const { error } = await client!.auth.mfa.challengeAndVerify({
+              const { error } = await api.auth.mfa.challengeAndVerify({
                 factorId: factor.id,
                 code: value,
               });
@@ -184,10 +310,28 @@ export default function Admin({
           </>
         )}
         {!session ? (
-          <label>
-            {l ? "மின்னஞ்சல்" : "Email"}{" "}
-            <input name="value" type="email" required />
-          </label>
+          <>
+            <label>
+              {l ? "மின்னஞ்சல்" : "Email"}{" "}
+              <input
+                name="value"
+                type="email"
+                autoComplete="username"
+                required
+              />
+            </label>
+            {signInMode === "password" && (
+              <label>
+                {l ? "கடவுச்சொல்" : "Password"}{" "}
+                <input
+                  name="password"
+                  type="password"
+                  autoComplete="current-password"
+                  required
+                />
+              </label>
+            )}
+          </>
         ) : (
           factor && (
             <label>
@@ -203,9 +347,17 @@ export default function Admin({
         )}
         <button className="btn">
           {!session
-            ? l
-              ? "இணைப்பை அனுப்பு"
-              : "Send sign-in link"
+            ? signInMode === "recovery"
+              ? l
+                ? "மீட்பு இணைப்பை அனுப்பு"
+                : "Send recovery link"
+              : signInMode === "password"
+                ? l
+                  ? "உள்நுழை"
+                  : "Sign in"
+                : l
+                  ? "இணைப்பை அனுப்பு"
+                  : "Send sign-in link"
             : factor
               ? l
                 ? "சரிபார்"
@@ -214,6 +366,21 @@ export default function Admin({
                 ? "அங்கீகாரத்தை அமை"
                 : "Set up authenticator"}
         </button>
+        {!session && signInMode !== "password" && (
+          <button type="button" onClick={() => setSignInMode("password")}>
+            {l ? "கடவுச்சொல் மூலம் உள்நுழை" : "Sign in with password"}
+          </button>
+        )}
+        {!session && signInMode !== "link" && (
+          <button type="button" onClick={() => setSignInMode("link")}>
+            {l ? "மின்னஞ்சல் மூலம் உள்நுழை" : "Use an email link"}
+          </button>
+        )}
+        {!session && signInMode !== "recovery" && (
+          <button type="button" onClick={() => setSignInMode("recovery")}>
+            {l ? "கடவுச்சொல் மறந்துவிட்டதா?" : "Forgot password?"}
+          </button>
+        )}
       </form>,
     );
   const scope = scopes.find((s) => s.org === org);

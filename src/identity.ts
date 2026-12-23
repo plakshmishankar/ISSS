@@ -2,6 +2,17 @@
 import type { Org } from "./config";
 const url = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+export const authRedirect = () => location.origin + "/admin";
+// Supabase consumes the callback fragment during client initialization.
+const callback = new URLSearchParams(location.hash.slice(1));
+const query = new URLSearchParams(location.search);
+export const callbackError =
+  callback.get("error_code") ?? query.get("error_code");
+const callbackType = callback.get("type");
+export const isPasswordCallback = (accessToken: string) =>
+  !callbackError &&
+  callback.get("access_token") === accessToken &&
+  (callbackType === "invite" || callbackType === "recovery");
 export const client =
   url &&
   key &&

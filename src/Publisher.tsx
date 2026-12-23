@@ -104,6 +104,30 @@ export default function Publisher({
       return;
     }
     wait(true);
+    // Reject a mismatched file before Storage accepts a browser-supplied MIME type.
+    const signature =
+      extension === "pdf"
+        ? [37, 80, 68, 70, 45]
+        : extension === "jpg"
+          ? [255, 216, 255]
+          : [137, 80, 78, 71, 13, 10, 26, 10];
+    const bytes = await file
+      .slice(0, signature.length)
+      .arrayBuffer()
+      .catch(() => null);
+    if (
+      !bytes ||
+      !signature.every((byte, index) => new Uint8Array(bytes)[index] === byte)
+    ) {
+      wait(false);
+      report(
+        t(
+          "File contents do not match the selected type.",
+          "கோப்பின் உள்ளடக்கம் அதன் வகையுடன் பொருந்தவில்லை.",
+        ),
+      );
+      return;
+    }
     const path = crypto.randomUUID() + "." + extension;
     const { error } = await client!.storage
       .from("isss-content")

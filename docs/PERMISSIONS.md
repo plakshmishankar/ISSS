@@ -19,3 +19,64 @@ The migration uses a private RLS schema with no client policies (default deny). 
 3. Independently verify the confirmed Auth user UUID. As database owner call isss.bootstrap('iss', verified_uuid) once; PAP requires its own owner decision and separate call with 'pap'. Do not bootstrap AMB. Check the operator history entry. Users sign in via email then enrol or verify their authenticator.
 4. Invite a new synthetic account or link an existing account by exact email. Both paths start inactive. If delivery succeeded but linking failed, check the account and link it rather than sending another invite. Select the user, copy a template or peer, review allowed and delegable rights, activate and save with a reason. Each column saves independently and reloads the page; save before editing another. Audit viewers see the latest 100 entries.
 5. Before acceptance, test actual mail delivery, callback, enrolment, challenge, sign-out, rejected anonymous/low-assurance RPCs, forged organisation, revoked sessions and current-grant checks via PostgREST. Confirm recovery and delegated scopes with the owner. Application-specific maker/checker and reviewer policies belong to their respective later modules.
+
+**Phase 06 live status:** Administrator bootstrap, invitation-only signup, invite delivery, and authenticated permission checks remain unverified. The authorized attempt stopped before Auth changes because the hosted project lookup failed. See [build log](BUILD_LOG.md).
+
+Live retry: signup remains enabled (hosted Auth settings); the invite endpoint denied an unauthenticated GET. Authorized delivery and permanent administrator access are unverified.
+
+The permanent administrator identity is now owner-confirmed; the matching confirmed Auth account, ISS/PAP rights and MFA login have not yet been verified.
+
+### Phase 06 manual bootstrap (sangam-dev only)
+
+1. In the [approved development project](https://supabase.com/dashboard/project/seazofttgbqqbvtkcykr), open Authentication > Users. If the owner-confirmed email is absent, use Add user > Send invitation. Have the owner accept the link and verify the account is confirmed. Do not set or share a temporary owner password.
+2. In that project's SQL Editor, run the following as the database owner. Replace the placeholder with the owner-confirmed email from the handoff conversation. It bootstraps empty ISS and PAP scopes, leaves already-correct assignments alone, and rolls back if either scope requires an access review.
+
+```sql
+begin;
+do $bootstrap$
+declare
+  owner_id uuid;
+  scope_code text;
+begin
+  select id into strict owner_id
+  from auth.users
+  where lower(email) = lower('<owner-confirmed email>')
+    and email_confirmed_at is not null and deleted_at is null;
+
+  foreach scope_code in array array['iss', 'pap'] loop
+    perform 1 from isss.organisations where code = scope_code for update;
+    if not found then
+      raise exception 'Missing organisation: %', scope_code;
+    end if;
+    if not exists (select 1 from isss.assignments where org = scope_code) then
+      perform isss.bootstrap(scope_code, owner_id);
+    elsif not exists (
+      select 1 from isss.assignments
+      where org = scope_code and person = owner_id and status = 'active'
+        and rights @> isss.catalog(scope_code)
+        and delegable @> isss.catalog(scope_code)
+    ) then
+      raise exception 'Existing assignments require review: %', scope_code;
+    end if;
+  end loop;
+end
+$bootstrap$;
+commit;
+```
+
+3. In Authentication > URL Configuration, allowlist the exact development admin callback (for the currently shared preview: http://127.0.0.1:4173/admin). In Edge Functions > Secrets, set ISSS_ADMIN_URL to the same URL if that preview is the intended invite destination. In the ISSS admin page, request a sign-in link, complete TOTP, and verify both ISS and PAP access before changing signup settings.
+4. In Authentication settings, turn off **Allow new users to sign up** and save. Leave email authentication enabled. Verify the owner can still sign in, then send an ISSS admin invitation to a new controlled test inbox and verify delivery, callback, and inactive initial assignment. Use only temporary fixtures for the remaining acceptance checks.
+
+### Fixed local development auth URL
+
+Run `.\start.ps1` from the ISSS checkout after npm ci, and `.\stop.ps1` to stop only that script-managed server. Use the same browser and hostname for the app and email callbacks. In sangam-dev Authentication > URL Configuration, set:
+
+| Setting | Exact value |
+|---|---|
+| Site URL | http://127.0.0.1:4173/admin |
+| Redirect URLs (one entry) | http://127.0.0.1:4173/admin |
+| Edge Function secret ISSS_ADMIN_URL | http://127.0.0.1:4173/admin |
+
+Using /admin as the Site URL sends Dashboard invitations without an explicit redirect to the auth screen. The callback is /admin; the root route is not an auth screen. Keep the Supabase email templates on the standard ConfirmationURL flow, not a hard-coded localhost:3000 or a custom token-hash route. See [Supabase redirect configuration](https://supabase.com/docs/guides/auth/redirect-urls).
+
+An otp_expired link cannot be repaired by changing the URL. After correcting the settings, send a fresh invitation to an unconfirmed invitee and open the newest link once. An already-confirmed user should use Forgot password? instead. Set and confirm the password, then enrol or verify TOTP before accessing any organisation. Password and email-link sign-in still require TOTP; email-link sign-in does not auto-create a user. Once the administrator can log in, turn public signup off in sangam-dev and confirm a controlled new invitation still works.

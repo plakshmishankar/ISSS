@@ -14,3 +14,7 @@ The local name ISSS supersedes the initial directory request. The supplied brief
 - Finance: treasurer to confirm currency, rounding, fiscal year, numbering/reset rules, opening balances, account mappings, approval thresholds and receipt requirements.
 - Welfare: confirm consent, reviewer assignments, allowed documents, retention and deletion obligations before collection.
 - Release: confirm GitHub owner, separate project IDs, domains, region, backup objectives, hosting limits and budget. No paid services assumed.
+
+The Phase 06 integration target is sangam-dev (seazofttgbqqbvtkcykr). The permanent administrator identity has been confirmed by the owner; live bootstrap and login are still pending. See [handoff](SESSION_CONTEXT.md).
+
+Local development uses http://127.0.0.1:4173 and the /admin Auth callback. The ISSS PowerShell start/stop scripts pin that origin. See [Auth configuration](PERMISSIONS.md#fixed-local-development-auth-url).
