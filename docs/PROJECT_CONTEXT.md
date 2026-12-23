@@ -1,0 +1,16 @@
+# ISSS context
+
+New trust portal, not an Ambai upgrade. ISS = trust; PAP = Papanasam, first operational hall; AMB = external link only, no live data. Codes are configurable labels, not security identifiers. No approved snapshot supplied; no legacy rules verified or copied.
+
+[Architecture](ARCHITECTURE.md) · [Access](PERMISSIONS.md) · [Backlog](MASTER_PLAN.md) · [Progress](PROGRESS.md) · [Handoff](SESSION_CONTEXT.md)
+
+The local name ISSS supersedes the initial directory request. The supplied brief ends at Phase 05's heading. Later tasks derive from the functional requirements and phase prompts; the design below is proposed, not confirmed business policy.
+
+## Decisions needed before use
+
+- Foundation/public: trustees to supply official Tamil name, reviewed translations, logo, colours, public contacts, photos and verified HTTPS Ambai destination. Hide unset links; no guessed URLs.
+- Identity: confirm first administrator, delegated scopes, MFA recovery and approval authorities before provisioning.
+- Hall: confirm timezone, bookable resources, slot boundaries, hold expiry, member evidence, charges and cancellation/refund schedule. Synthetic examples only until confirmed.
+- Finance: treasurer to confirm currency, rounding, fiscal year, numbering/reset rules, opening balances, account mappings, approval thresholds and receipt requirements.
+- Welfare: confirm consent, reviewer assignments, allowed documents, retention and deletion obligations before collection.
+- Release: confirm GitHub owner, separate project IDs, domains, region, backup objectives, hosting limits and budget. No paid services assumed.

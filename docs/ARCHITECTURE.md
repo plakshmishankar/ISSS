@@ -1,0 +1,23 @@
+# Proposed architecture
+
+React + Vite + TypeScript modular monolith. Feature folders own pages, validation, typed service calls and tests. Shared UI, localisation, auth/session and Supabase client live outside features. Public content, identity, hall operations, finance, publishing, events, governance and welfare share contracts, not writable tables. Use one hall implementation driven by organisation settings. Supabase Auth issues sessions; PostgreSQL enforces access; Storage holds media. Use server functions for privileged invitations and private integrations, not routine CRUD.
+
+## Routes and experience
+
+- /: English/Tamil public navigation per requirements §9. Stable language/slug URLs, canonical metadata and sharing previews generated from published content only; refresh on publish/expiry. /mandapams/:slug shows facilities, photos and contacts. AMB opens the verified external site without session parameters.
+- /admin: sign-in and authorised organisation chooser. /admin/:org/dashboard supports direct entry after access checks. Persist last valid selection per user; on switch cancel pending reads, clear scoped caches/forms and reload grants. Never silently redirect a write to another tenant.
+- Collapsible sidebar: overview; hall calendar/bookings/customers or trust programmes/events/members; finance, reports, publishing, users, audit and settings as granted. Header shows organisation, profile, alerts, language and settings. Scope dashboard cards to effective grants.
+- Configurable logo, colour tokens and typography with Tamil fallback. Shared keyboard-friendly dialogs, validation, loading/error/empty states, server-paged searchable sortable tables, print views and mobile layouts.
+
+## PostgreSQL boundaries
+
+- organisations(id UUID, code unique, kind, mode), organisation_settings, auth.users, profiles and assignments. All tenant rows require organisation_id referencing organisations; unique (organisation_id,id) on parents and matching composite foreign keys on children. Reject ownership changes. Disable local AMB operations in database checks as well as navigation.
+- customers → bookings → occupancy, charges and status history. Version slot/rate/policy settings; snapshot applied terms. Convert local times to half-open timestamptz ranges. Exclude overlapping active ranges by organisation and resource using GiST with btree_gist. Write all segments atomically; extensions use the same constraint. Release occupancy only on approved cancellation. Venue requests remain separate.
+- accounts, fiscal_periods, journals, journal_lines, receipts, approvals and counters. Use fixed-scale numeric amounts and balanced entries. In one protected transaction verify authority, approval and open period; bind unique organisation/operation/request key to payload; lock and increment scoped series; post and audit. Retry returns original result; changed payload fails. Unique scoped references; forbid posted edits/deletes, reverse by linked compensating journal.
+- Transfer service checks both sides and approvals, locks in stable order and posts paired journals under one transfer ID or rolls back both. Consolidate only permitted ledgers; eliminate matched internal legs within selection and flag unmatched pairs. No AMB aggregation.
+- pages → revisions → ordered typed blocks; events reference approved revisions and placements. Public projection filters approval, publication window and withdrawal on every read. Sanitise text and allowlist embeds; keep drafts private. Revalidate cached assets on withdrawal.
+- members, committee_terms, meetings, minutes; programmes → form_versions → applications → reviews and awards. Registrations and documents scoped to parent. Private buckets with row-linked policies and short-lived authorised downloads. Limit file sizes/types, quarantine unverified uploads, record consent and apply approved retention. Keep sensitive content out of logs.
+
+## Delivery
+
+Separate local development, disposable CI test and production Supabase targets, credentials and Cloudflare configurations. Track ordered migrations; verify target against environment allowlist before applying, never link legacy. Browser gets only public URL and publishable key. GitHub Actions: clean install, lint, typecheck, Vitest, fresh local migration/RLS tests, build and Playwright. Isolate previews from production secrets. Cloudflare Pages serves Vite output with deep-link fallback; published metadata may use a Pages Function. Before release rehearse restore, review migrations and UAT, verify quotas and obtain approval. Roll back static deployment to prior compatible build; use tested forward fixes or approved restore for data.
