@@ -1,5 +1,5 @@
 ﻿# Handoff — 2026-12-23
 
-Phase 04 local gate passed. See PROGRESS.md and ARCHITECTURE.md. The configured browser client cannot apply DDL. Verify the isolated ISSS development target and apply only the missing 202612230003_hall.sql migration with an authorised database connection. Confirm owner, MFA, PAP grants, open fiscal period, timezone, rates and cancellation rules before operational use. Real signed-in Supabase integration remains unverified.
+Phase 05 passed locally. See PROGRESS.md and ARCHITECTURE.md. Before applying 202612230004_cash.sql to verified development, check for unposted generic hall requests and confirm ledger codes and periods. Publishable configuration cannot apply migrations. Signed-in Supabase integration, MFA and receipt layout validation remain pending.
 
-Stop for separate Phase 05 approval (hall finance and receipts). Keep AMB external only.
+Stop for separate Phase 06 approval (bilingual public portal and CMS). Keep AMB external only.

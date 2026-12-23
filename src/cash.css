@@ -1,0 +1,91 @@
+﻿.cash {
+  max-width: 1080px;
+  overflow-wrap: anywhere;
+}
+.cashbar,
+.cash form,
+.totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.cashbar {
+  justify-content: space-between;
+}
+.cash form {
+  align-items: end;
+}
+.cash label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.cash input,
+.cash select {
+  min-width: 0;
+  background: white;
+  color: var(--ink);
+}
+.cash article,
+.totals div {
+  margin: 12px 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+}
+.totals div {
+  flex: 1;
+  background: var(--ink);
+  color: white;
+}
+.totals strong {
+  display: block;
+  font-size: 1.5rem;
+}
+.cash dialog {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 32px;
+  color: var(--ink);
+  max-width: min(90vw, 540px);
+}
+.cash dialog::backdrop {
+  background: #12262590;
+}
+.cash summary {
+  cursor: pointer;
+}
+.cash [role="status"]:not(:empty) {
+  padding: 12px;
+  background: var(--cream);
+  position: sticky;
+  top: 0;
+}
+@media print {
+  body:has(.cash dialog) * {
+    visibility: hidden;
+  }
+  body:has(.cash dialog) .cash dialog,
+  body:has(.cash dialog) .cash dialog * {
+    visibility: visible;
+  }
+  body:has(.cash dialog) .cash dialog button {
+    display: none;
+  }
+  .cash dialog {
+    position: absolute;
+    inset: 0 auto auto 0;
+    margin: 0;
+    border: 0;
+  }
+  .cash dialog::backdrop {
+    background: white;
+  }
+  body:has(.cash dialog) .admin {
+    height: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+}

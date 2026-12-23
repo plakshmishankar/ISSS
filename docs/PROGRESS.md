@@ -30,3 +30,9 @@ npm run lint passed; npm test 9/9; npm run build including TypeScript passed; np
 Added bilingual PAP calendar, customer search/create/edit, room and rate settings, bookings, daily occupancy, extensions and independent cancellation review. Shared disposable PostgreSQL fixture replays all three migrations. npm run lint and npm run build (including typecheck) passed. npm test -- --no-file-parallelism passed 10/10; npm run e2e passed 5/5 after correcting the customer selector. Verified one race winner, adjacent slots, independent tenants, price snapshots, full-day conflicts, rollback and cancellation release. Browser booking test used simulated RPCs.
 
 Ignored local configuration detected. Read-only Supabase checks: Auth settings 200, anonymous context and ledger denied (42501), hall RPC unavailable (PGRST202). Preview displayed email sign-in. No remote writes, live invitations or legacy connections.
+
+## 2026-12-23 — Phase 05 local acceptance passed
+
+Added bilingual hall cashbook, payments, income/expenses, approvals, posting, reconciliation, refunds, reversals, period reports and printable receipts. npm run lint and npm run build including typecheck passed. npm test -- --no-file-parallelism: 11/11 including fresh PostgreSQL replay, competing payments, duplicate references, independent approval, receipt permissions, reconciliation, tampering and reversal balances. npm run e2e: 6/6 Chromium with simulated API responses including isolated receipt print media.
+
+Read-only remote check: hall RPC denied anonymous access (42501); new cashbook RPC unavailable (PGRST202). No remote migration, money movement, production deployment or Ambai access.

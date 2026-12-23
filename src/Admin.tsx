@@ -3,6 +3,7 @@ import { PanelLeft } from "lucide-react";
 import { adminOrg, orgs } from "./config";
 import { client, type Scope } from "./identity";
 import Access from "./Access";
+import Cashbook from "./Cashbook";
 import Hall from "./Hall";
 import { Directory } from "./Directory";
 export default function Admin({
@@ -244,6 +245,9 @@ export default function Admin({
           <nav>
             <strong>ISSS</strong>
             <a href="#overview">{l ? "கண்ணோட்டம்" : "Overview"}</a>
+            {scope.org === "pap" && scope.rights.includes("finance.view") && (
+              <a href="#finance">{l ? "நிதி" : "Finance"}</a>
+            )}
             {scope.people && <a href="#users">{l ? "பயனர்கள்" : "Users"}</a>}
             {home}
           </nav>
@@ -270,14 +274,26 @@ export default function Admin({
         </div>
         <h1>{orgs[scope.org][l]}</h1>
         {scope.org === "pap" ? (
-          <Hall
-            key={session.id + scope.rights.join()}
+          scope.rights.some((r) =>
+            /^(calendar|bookings|customers)\.|^settings\.manage$/.test(r),
+          ) && (
+            <Hall
+              key={session.id + scope.rights.join()}
+              scope={scope}
+              l={l}
+              self={session.id}
+            />
+          )
+        ) : (
+          <Directory org={scope.org} l={l} rights={scope.rights} />
+        )}
+        {scope.org === "pap" && scope.rights.includes("finance.view") && (
+          <Cashbook
+            key={"finance:" + session.id + scope.rights.join()}
             scope={scope}
             l={l}
             self={session.id}
           />
-        ) : (
-          <Directory org={scope.org} l={l} rights={scope.rights} />
         )}
         <Access
           key={session.id + JSON.stringify(scopes)}

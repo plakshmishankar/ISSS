@@ -195,3 +195,94 @@ test("hall calendar calculates a member quote and submits scoped dates", async (
   await page.getByRole("button", { name: "Confirm booking" }).click();
   await expect(page.locator("article")).toContainText("PAP-FY-1");
 });
+test("hall finance submits a payment, posts after approval and prints only the receipt", async ({
+  page,
+}) => {
+  await authenticate(page);
+  let stage = 0;
+  await page.route("http://127.0.0.1:54321/**", (route) => {
+    const r = route.request();
+    const rpc = r.url().split("/").pop();
+    const json = (value: unknown) => route.fulfill({ json: value });
+    const entry = {
+      id: "entry",
+      maker: "manager",
+      date: "2026-04-02",
+      amount: "45.25",
+      channel: "cash",
+      direction: 1,
+      kind: "payment",
+      reference: "ABC",
+      memo: "Deposit",
+      booking: "bk",
+      approved: true,
+      journal: stage === 2 ? 1 : null,
+      receipt: stage === 2 ? 1 : null,
+    };
+    if (rpc === "isss_context")
+      return json([
+        {
+          org: "pap",
+          rights: [
+            "finance.view",
+            "finance.create",
+            "finance.execute",
+            "finance.print",
+          ],
+          people: null,
+          history: null,
+        },
+      ]);
+    if (rpc === "isss_cashbook")
+      return json({
+        periods: ["FY"],
+        bookings: [
+          {
+            id: "bk",
+            label: "FY-5",
+            status: "confirmed",
+            total: "100.00",
+            paid: "0.00",
+            due: "100.00",
+          },
+        ],
+        items: stage ? [entry] : [],
+      });
+    if (rpc === "isss_cash") {
+      expect(r.postDataJSON()).toMatchObject({
+        scope: "pap",
+        booking: "bk",
+        kind: "payment",
+        value: "45.25",
+        reference: "ABC",
+        fy: "FY",
+      });
+      stage = 1;
+      return json("entry");
+    }
+    if (rpc === "isss_post") {
+      stage = 2;
+      return json({ journal_no: 1 });
+    }
+    if (rpc === "isss_receipt")
+      return json({ ...entry, booking: "FY-5", period: "FY", number: 1 });
+    return json({ id: "manager", email: "manager@example.test", factors: [] });
+  });
+  page.on("dialog", (d) => d.accept());
+  await page.goto("/admin/pap/dashboard");
+  await page
+    .getByRole("combobox", { name: "Booking", exact: true })
+    .selectOption("bk");
+  await page.getByLabel("Entry date").fill("2026-04-02");
+  await page.getByLabel("Amount").fill("45.25");
+  await page.getByLabel("Unique reference").fill("ABC");
+  await page.getByLabel("Description").fill("Deposit");
+  await page.getByRole("button", { name: "Submit for approval" }).click();
+  await page.getByRole("button", { name: "Post", exact: true }).click();
+  await page.getByRole("button", { name: "Receipt #1" }).click();
+  await page.emulateMedia({ media: "print" });
+  await expect(page.getByRole("dialog")).toContainText("PAP-FY-1");
+  await expect(page.getByRole("dialog")).toContainText("45.25");
+  await expect(page.getByText("manager@example.test")).toBeHidden();
+  await expect(page.locator(".cash article")).toBeHidden();
+});

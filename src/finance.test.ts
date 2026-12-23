@@ -128,7 +128,10 @@ it(
       ).toEqual([{ n: 14 }]);
       await maker.query(`set mock.uid='${p}'`);
       await expect(maker.query(ledger)).rejects.toThrow(/Denied/);
-      await submit(id, "3", "pap");
+      await maker.query(
+        "select public.isss_cash('pap',$1,'FY','2026-05-01','income','cash',3,'test','ref')",
+        [id],
+      );
       await decide(id, "pap");
       await expect(post(id, workers[0], "pap")).rejects.toThrow(/Denied/);
       expect(await post(id, maker, "pap")).toMatchObject({
