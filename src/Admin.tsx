@@ -3,6 +3,7 @@ import { PanelLeft } from "lucide-react";
 import { adminOrg, orgs } from "./config";
 import { client, type Scope } from "./identity";
 import Access from "./Access";
+import Publisher from "./Publisher";
 import Cashbook from "./Cashbook";
 import Hall from "./Hall";
 import { Directory } from "./Directory";
@@ -248,6 +249,9 @@ export default function Admin({
             {scope.org === "pap" && scope.rights.includes("finance.view") && (
               <a href="#finance">{l ? "நிதி" : "Finance"}</a>
             )}
+            {scope.org === "iss" && scope.rights.includes("content.view") && (
+              <a href="#publisher">{l ? "உள்ளடக்கம்" : "Website content"}</a>
+            )}
             {scope.people && <a href="#users">{l ? "பயனர்கள்" : "Users"}</a>}
             {home}
           </nav>
@@ -294,6 +298,9 @@ export default function Admin({
             l={l}
             self={session.id}
           />
+        )}
+        {scope.org === "iss" && scope.rights.includes("content.view") && (
+          <Publisher key={session.id} scope={scope} self={session.id} l={l} />
         )}
         <Access
           key={session.id + JSON.stringify(scopes)}

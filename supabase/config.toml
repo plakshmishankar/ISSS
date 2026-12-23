@@ -1,0 +1,5 @@
+﻿project_id = "isss"
+
+# Anonymous delivery is gated by the live page projection; preview JWTs are checked in PostgREST.
+[functions.content-media]
+verify_jwt = false

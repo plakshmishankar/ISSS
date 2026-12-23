@@ -9,7 +9,7 @@ export default defineConfig({
     env: {
       VITE_SUPABASE_URL: "http://127.0.0.1:54321",
       VITE_SUPABASE_PUBLISHABLE_KEY: "synthetic",
-      VITE_AMBAI_URL: "",
+      VITE_AMBAI_URL: "https://ambai.example.test/",
     },
     url: baseURL,
   },

@@ -1,4 +1,6 @@
 ﻿import EmbeddedPostgres from "embedded-postgres";
+import { rm } from "node:fs/promises";
+
 import { randomUUID } from "node:crypto";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -13,13 +15,14 @@ export async function withDatabase(
     p: string;
   }) => Promise<void>,
 ) {
+  const databaseDir = mkdtempSync(join(tmpdir(), "isss-test-"));
   const db = new EmbeddedPostgres({
-    databaseDir: mkdtempSync(join(tmpdir(), "isss-test-")),
+    databaseDir,
     password: randomUUID(),
     authMethod: "scram-sha-256",
     port: 50000 + Math.floor(Math.random() * 10000),
     postgresFlags: ["-h", "127.0.0.1"],
-    persistent: false,
+    persistent: true,
     onLog: () => {},
   });
   await db.initialise();
@@ -31,7 +34,11 @@ export async function withDatabase(
     const a = randomUUID(),
       b = randomUUID(),
       p = randomUUID();
-    await owner.query(`create role anon; create role authenticated; create schema auth;
+    await owner.query(`create role anon; create role authenticated; create schema auth; create schema storage;
+create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
+create table storage.objects(bucket_id text,name text);
+alter table storage.objects enable row level security;
+grant usage on schema storage to authenticated; grant insert on storage.objects to authenticated;
 create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz default now(),banned_until timestamptz,deleted_at timestamptz);
 insert into auth.users(id,email) values ('${a}','a@example.test'),('${b}','b@example.test'),('${p}','p@example.test');
 create function auth.uid() returns uuid language sql as $$ select current_setting('mock.uid')::uuid $$;
@@ -41,6 +48,7 @@ create function auth.jwt() returns jsonb language sql as $$ select jsonb_build_o
       "202612230002_finance",
       "202612230003_hall",
       "202612230004_cash",
+      "202612230005_content",
     ]) {
       await owner.query(
         readFileSync("supabase/migrations/" + file + ".sql", "utf8").replace(
@@ -62,6 +70,9 @@ insert into isss.fiscal_periods(org,period,starts,ends) select code,'FY','2026-0
     await run({ clients, a, b, p });
   } finally {
     await Promise.allSettled(clients.map((c) => c.end()));
+
     await db.stop();
+    // Only the fresh mkdtemp cluster for this test. Retry transient Windows file locks.
+    await rm(databaseDir, { recursive: true, maxRetries: 10, retryDelay: 200 });
   }
 }

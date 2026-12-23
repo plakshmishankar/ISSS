@@ -1,0 +1,120 @@
+﻿.copy,
+.story,
+.publisher {
+  overflow-wrap: anywhere;
+}
+.copy .btn {
+  margin: 0 12px 12px 0;
+}
+.venues {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+.venues a,
+.story a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.story {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 22px;
+  max-width: 980px;
+}
+.story :is(h2, p, a, iframe) {
+  grid-column: 1/-1;
+}
+.story p {
+  white-space: pre-wrap;
+  max-width: 72ch;
+  font-size: 18px;
+  line-height: 1.75;
+}
+.story img,
+.story iframe {
+  width: 100%;
+  border: 0;
+  border-radius: 14px;
+}
+.story iframe {
+  aspect-ratio: 16/9;
+}
+footer {
+  padding: 42px 0;
+  background: var(--ink);
+  color: white;
+}
+footer strong {
+  font:
+    24px Georgia,
+    serif;
+}
+footer nav {
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 16px;
+}
+footer a:hover {
+  color: #ffcf9f;
+}
+.publisher {
+  max-width: 920px;
+}
+.publisher fieldset {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  min-width: 0;
+  background: white;
+  padding: 16px;
+  margin: 12px 0;
+}
+.publisher label {
+  display: grid;
+  gap: 4px;
+  margin: 12px 0;
+  min-width: 0;
+}
+.publisher textarea {
+  font: inherit;
+  min-height: 84px;
+  resize: vertical;
+  border: 1px solid #8eaaa3;
+  border-radius: 6px;
+  padding: 8px;
+}
+.publisher :is(input, textarea, select) {
+  min-width: 0;
+  width: 100%;
+}
+.publisher details {
+  padding: 15px 0;
+  border-bottom: 1px solid var(--line);
+}
+.publisher summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.publisher dialog {
+  width: min(92vw, 840px);
+  max-height: 88vh;
+  overflow: auto;
+  background: white;
+  color: var(--ink);
+  border: 0;
+  border-radius: 16px;
+  padding: 26px;
+}
+.publisher dialog::backdrop {
+  background: #12262590;
+}
+.publisher [role="status"]:not(:empty) {
+  position: sticky;
+  top: 0;
+  background: var(--cream);
+  padding: 10px;
+}

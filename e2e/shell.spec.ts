@@ -1,4 +1,9 @@
 ﻿import { test, expect, type Page } from "@playwright/test";
+test.beforeEach(async ({ page }) => {
+  await page.route("**/rpc/isss_page", (route) =>
+    route.fulfill({ contentType: "application/json", body: "null" }),
+  );
+});
 test("keyboard and Tamil persistence", async ({ page }) => {
   await page.goto("/");
   await page.keyboard.press("Tab");
@@ -14,7 +19,8 @@ test("mobile menu and halls", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/");
   await page.getByRole("button", { name: "Menu" }).click();
-  await page.locator("nav").getByText("Mandapams").click();
+  await page.locator("header nav").getByText("Mandapams").click();
+  await page.waitForURL("**/mandapams");
   await expect(page.locator("h1")).toHaveText("Mandapams");
   await expect(page.locator('a[href^="https"]')).toHaveCount(0);
   expect(
@@ -285,4 +291,90 @@ test("hall finance submits a payment, posts after approval and prints only the r
   await expect(page.getByRole("dialog")).toContainText("45.25");
   await expect(page.getByText("manager@example.test")).toBeHidden();
   await expect(page.locator(".cash article")).toBeHidden();
+});
+test("published translations, safe blocks and independent hall destinations", async ({
+  page,
+}) => {
+  await page.route("http://127.0.0.1:54321/rest/v1/rpc/isss_page", (route) => {
+    const { page_slug: slug, lang: locale } = route.request().postDataJSON();
+    return route.fulfill({
+      json: {
+        slug,
+        locale,
+        title: locale === "ta" ? "செய்திகள்" : "News",
+        summary: "Public description",
+        blocks: [
+          {
+            kind: "text",
+            text: "**Community** <script>alert(1)</script>",
+            url: "",
+          },
+          { kind: "video", text: "Bad", url: "https://example.test/unsafe" },
+          { kind: "link", text: "Danger", url: "javascript:alert(1)" },
+        ],
+      },
+    });
+  });
+  await page.goto("/announcements");
+  await expect(page.locator("h1")).toHaveText("News");
+  await expect(page.locator(".story strong")).toHaveText("Community");
+  await expect(
+    page.locator(".story script,.story iframe,.story a"),
+  ).toHaveCount(0);
+  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute(
+    "content",
+    "Public description",
+  );
+  await page.getByText("தமிழ்", { exact: true }).click();
+  await expect(page.locator("h1")).toHaveText("செய்திகள்");
+  await page.goto("/ambai");
+  await expect(
+    page.locator('a[href="https://ambai.example.test/"]'),
+  ).toHaveAttribute("rel", "noopener noreferrer");
+  await expect(page.locator('a[href*="/admin/amb"]')).toHaveCount(0);
+  await page.goto("/papanasam");
+  await expect(page.locator('a[href="/admin/pap/dashboard"]')).toBeVisible();
+});
+test("editor reorders blocks and previews without publishing", async ({
+  page,
+}) => {
+  await authenticate(page);
+  let writes = 0;
+  await page.route("http://127.0.0.1:54321/**", (route) => {
+    const rpc = route.request().url().split("/").pop();
+    if (rpc === "isss_content") {
+      writes++;
+      return route.fulfill({ json: "saved" });
+    }
+    if (rpc === "isss_revisions") return route.fulfill({ json: [] });
+    if (rpc === "isss_context")
+      return route.fulfill({
+        json: [
+          {
+            org: "iss",
+            rights: ["content.view", "content.create", "content.edit"],
+            people: null,
+            history: null,
+          },
+        ],
+      });
+    return route.fulfill({
+      json: { id: "manager", email: "manager@example.test", factors: [] },
+    });
+  });
+  await page.goto("/admin/iss/dashboard");
+  await page.getByLabel("Title", { exact: true }).fill("Draft");
+  await page.getByLabel("Summary", { exact: true }).fill("Not public");
+  await page.getByLabel("Text (**bold**)").fill("First");
+  await page.getByRole("button", { name: "Add block" }).click();
+  await page.getByLabel("Text (**bold**)").last().fill("Second");
+  await page.getByRole("button", { name: "Move up" }).last().press("Enter");
+  await page.getByRole("button", { name: "Preview" }).click();
+  await expect(page.locator("dialog .story p").first()).toHaveText("Second");
+  await page.keyboard.press("Escape");
+  expect(writes).toBe(0);
+  page.once("dialog", (d) => d.accept());
+  await page.getByRole("button", { name: "Save draft" }).click();
+  await expect(page.locator("#publisher [role=status]")).toHaveText("Saved");
+  expect(writes).toBe(1);
 });

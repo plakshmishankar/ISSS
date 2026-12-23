@@ -13,6 +13,7 @@ import {
   Languages,
 } from "lucide-react";
 import { brand, sections, externalLink } from "./config";
+import { pages, Blocks, SiteLinks, usePublishedPage } from "./Content";
 import Landscape from "./Landscape";
 import Admin from "./Admin";
 import "./style.css";
@@ -20,7 +21,10 @@ const icons = [GraduationCap, HeartHandshake, CalendarDays, Landmark];
 const ambai = externalLink(import.meta.env.VITE_AMBAI_URL);
 function App() {
   const [l, setL] = useState(() =>
-    localStorage.getItem("isss.lang") === "ta" ? 1 : 0,
+    (new URLSearchParams(location.search).get("lang") ??
+      localStorage.getItem("isss.lang")) === "ta"
+      ? 1
+      : 0,
   );
   const [open, setOpen] = useState(false);
   useEffect(() => {
@@ -28,12 +32,22 @@ function App() {
     localStorage.setItem("isss.lang", document.documentElement.lang);
   }, [l]);
   const language = (
-    <button onClick={() => setL(1 - l)} lang={l ? "en" : "ta"}>
+    <button
+      onClick={() => {
+        setL(1 - l);
+        const url = new URL(location.href);
+        url.searchParams.set("lang", l ? "en" : "ta");
+        window.history.replaceState(null, "", url);
+      }}
+      lang={l ? "en" : "ta"}
+    >
       <Languages size={18} />
       {l ? "English" : "தமிழ்"}
     </button>
   );
   const path = location.pathname.replace(/\/$/, "");
+  const published = usePublishedPage(path, l);
+  const fallback = pages.find((row) => "/" + row[0] === path);
   if (path === "/admin" || path.startsWith("/admin/"))
     return <Admin l={l} language={language} path={path} />;
   const section = sections.find((s) => "/" + s[0] === path);
@@ -91,53 +105,65 @@ function App() {
                 {path ? brand : l ? "சமூக அறக்கட்டளை" : "Community trust"}
               </small>
               <h1>
-                {section ? (
-                  section[1 + l]
-                ) : about ? (
-                  nav[1][1 + l]
-                ) : path ? (
-                  l ? (
-                    "பக்கம் இல்லை"
+                {published?.title ??
+                  (fallback && !section ? (
+                    fallback[1 + l]
+                  ) : section ? (
+                    section[1 + l]
+                  ) : about ? (
+                    nav[1][1 + l]
+                  ) : path ? (
+                    l ? (
+                      "பக்கம் இல்லை"
+                    ) : (
+                      "Page not found"
+                    )
+                  ) : l ? (
+                    "இந்து செங்குந்தர் சமுதாய சங்கம்"
                   ) : (
-                    "Page not found"
-                  )
-                ) : l ? (
-                  "இந்து செங்குந்தர் சமுதாய சங்கம்"
-                ) : (
-                  <>
-                    Indhu Sengunther
-                    <br />
-                    <em>Samudhaya Sangam</em>
-                  </>
-                )}
+                    <>
+                      Indhu Sengunther
+                      <br />
+                      <em>Samudhaya Sangam</em>
+                    </>
+                  ))}
               </h1>
               <p>
-                {section
-                  ? section[3 + l]
-                  : path && !about
-                    ? ""
-                    : l
-                      ? "கல்வி, சமூக நலன் மற்றும் பண்பாட்டு நிகழ்வுகள் மூலம் நம் சமூகத்தை இணைக்கிறோம்."
-                      : "Bringing our community together through education, welfare and shared traditions."}
+                {published?.summary ??
+                  (section
+                    ? section[3 + l]
+                    : path && !about
+                      ? ""
+                      : l
+                        ? "கல்வி, சமூக நலன் மற்றும் பண்பாட்டு நிகழ்வுகள் மூலம் நம் சமூகத்தை இணைக்கிறோம்."
+                        : "Bringing our community together through education, welfare and shared traditions.")}
               </p>
-              {section?.[0] === "mandapams" ? (
-                <p>
-                  {l
-                    ? "அம்பை மண்டபம் · பாபநாசம் மண்டபம்"
-                    : "Ambai Mandapam · Papanasam Mandapam"}
-                  {ambai && (
-                    <a className="btn" href={ambai}>
-                      {l ? "அம்பை மண்டபம்" : "Ambai Mandapam"}
-                      <ArrowUpRight />
-                    </a>
-                  )}
-                </p>
-              ) : (
-                section && (
-                  <p>
-                    {l ? "புதிய அறிவிப்புகள் இல்லை." : "No current announcements."}
-                  </p>
-                )
+
+              {path === "/mandapams" && (
+                <div className="venues">
+                  <a href="/ambai">{pages[5][1 + l]} →</a>
+                  <a href="/papanasam">{pages[6][1 + l]} →</a>
+                </div>
+              )}
+              {path === "/ambai" && ambai && (
+                <a
+                  className="btn"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href={ambai}
+                >
+                  {l ? "அம்பை நிர்வாகம்" : "Ambai administration"}
+                  <ArrowUpRight />
+                </a>
+              )}
+              {path === "/papanasam" && (
+                <a className="btn" href="/admin/pap/dashboard">
+                  {l ? "பாபநாசம் நிர்வாகம்" : "Papanasam administration"}
+                  <ArrowRight />
+                </a>
+              )}
+              {!published && fallback && !about && path !== "/mandapams" && (
+                <p>{l ? "தற்போது தகவல்கள் இல்லை." : "No updates published yet."}</p>
               )}
               <a className="btn" href={path && !about ? "/" : "/#work"}>
                 {path && !about
@@ -150,6 +176,11 @@ function App() {
             </div>
           </div>
         </div>
+        {published && (
+          <section className="wrap">
+            <Blocks blocks={published.blocks} />
+          </section>
+        )}
         <section className="wrap" id="work">
           <h2>{l ? "எங்கள் செயல்பாடுகள்" : "Our work"}</h2>
           <div className="cards">
@@ -167,6 +198,7 @@ function App() {
           </div>
         </section>
       </main>
+      <SiteLinks l={l} />
     </>
   );
 }

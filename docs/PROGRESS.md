@@ -36,3 +36,9 @@ Ignored local configuration detected. Read-only Supabase checks: Auth settings 2
 Added bilingual hall cashbook, payments, income/expenses, approvals, posting, reconciliation, refunds, reversals, period reports and printable receipts. npm run lint and npm run build including typecheck passed. npm test -- --no-file-parallelism: 11/11 including fresh PostgreSQL replay, competing payments, duplicate references, independent approval, receipt permissions, reconciliation, tampering and reversal balances. npm run e2e: 6/6 Chromium with simulated API responses including isolated receipt print media.
 
 Read-only remote check: hall RPC denied anonymous access (42501); new cashbook RPC unavailable (PGRST202). No remote migration, money movement, production deployment or Ambai access.
+
+## 2026-12-23 — Phase 06 local acceptance passed
+
+Added bilingual public routes, hall links, ordered content blocks, preview, review and publication lifecycle, private media delivery and sharing metadata. npm run lint and npm run build including TypeScript passed. npm test -- --no-file-parallelism: 13/13, including PostgreSQL with simulated Auth and Storage tables and escaped Pages metadata. npm run e2e: 8/8 Chromium with simulated API responses. Fixed transient Windows test cluster cleanup and isolated public fallback responses in browser tests.
+
+Remote read-only checks: cashbook denied anonymous access (42501); public page RPC missing (PGRST202). No remote migrations, publication or deployment. Actual Storage, Edge delivery, authenticated publishing and hosted previews still require development integration checks.

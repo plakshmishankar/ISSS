@@ -58,6 +58,11 @@ export const templates: Record<string, string[]> = {
   Auditor: ["audit.view", "finance.view"],
   "Committee Member": ["members.view", "events.view"],
   "Welfare Coordinator": ["programmes.view", "programmes.edit"],
-  "Content Editor": ["content.view", "content.edit"],
-  "Content Approver": ["content.view", "content.approve", "content.publish"],
+  "Content Editor": ["content.view", "content.create", "content.edit"],
+  "Content Approver": [
+    "content.view",
+    "content.approve",
+    "content.reject",
+    "content.publish",
+  ],
 };

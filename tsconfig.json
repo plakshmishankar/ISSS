@@ -13,5 +13,5 @@
     "rootDir": ".",
     "outDir": "dist"
   },
-  "include": ["src", "e2e", "*.config.ts"]
+  "include": ["src", "functions", "e2e", "*.config.ts"]
 }
