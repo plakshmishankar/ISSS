@@ -82,6 +82,8 @@ Deliverable: Accessible public portal and editor.
 
 Acceptance: Anonymous API, metadata and media exclude drafts/expired items; unsafe embeds fail; verify both languages, keyboard and independent AMB link.
 
+
+Revised Phase 06 Auth acceptance: password sign-in in development with optional MFA, hosted administrator provisioning without SMTP, mandatory replacement of temporary passwords before scoped access, independent editor/reviewer and PAP-only isolation, organisation switching, media validation/publishing and audit-preserving fixture cleanup. Public signup stays disabled. Optional invite/recovery email delivery is tracked separately and is not a Phase 06 gate.
 ## Phase 07 — Events
 
 Depends on: 06.

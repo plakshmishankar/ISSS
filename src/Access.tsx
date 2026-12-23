@@ -28,6 +28,8 @@ export default function Access({
   const [drafts, set] = useState<Record<string, Person>>({});
   const [message, report] = useState("");
   const [busy, wait] = useState(false);
+  const [create, showCreate] = useState(false);
+  const [grants, setGrants] = useState<Record<string, string[]>>({});
   const t = (en: string, ta: string) => (l ? ta : en);
   const people = [
     ...new Map(
@@ -64,6 +66,88 @@ export default function Access({
       {current.people && (
         <section id="users">
           <h2>{t("User access", "பயனர் அணுகல்")}</h2>
+          <button type="button" onClick={() => showCreate(!create)}>
+            {t("Create user", "பயனரை உருவாக்கு")}
+          </button>
+          {create && (
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                const form = event.currentTarget;
+                const values = new FormData(form);
+                const assignments = Object.fromEntries(
+                  Object.entries(grants).filter(([, rights]) => rights.length),
+                );
+                if (!Object.keys(assignments).length) {
+                  report(
+                    t(
+                      "Choose at least one organisation permission.",
+                      "குறைந்தது ஒரு அனுமதியைத் தேர்ந்தெடுக்கவும்.",
+                    ),
+                  );
+                  return;
+                }
+                form.reset();
+                void run(() =>
+                  client!.functions.invoke("manage-users", {
+                    body: {
+                      action: "create",
+                      name: values.get("name"),
+                      email: values.get("email"),
+                      password: values.get("password"),
+                      grants: assignments,
+                    },
+                  }),
+                );
+              }}
+            >
+              <label>
+                {t("Name", "பெயர்")}{" "}
+                <input name="name" required maxLength={120} />
+              </label>
+              <label>
+                {t("New user email", "புதிய பயனர் மின்னஞ்சல்")}{" "}
+                <input name="email" type="email" required maxLength={254} />
+              </label>
+              <label>
+                {t("Temporary password", "தற்காலிக கடவுச்சொல்")}{" "}
+                <input
+                  name="password"
+                  type="password"
+                  autoComplete="new-password"
+                  required
+                  minLength={12}
+                />
+              </label>
+              {scopes
+                .filter((s) => s.people)
+                .map((s) => (
+                  <fieldset key={s.org}>
+                    <legend>{orgs[s.org][l]}</legend>
+                    {s.catalog
+                      .filter((right) => s.delegable.includes(right))
+                      .map((right) => (
+                        <label key={right}>
+                          <input
+                            type="checkbox"
+                            checked={grants[s.org]?.includes(right) ?? false}
+                            onChange={() =>
+                              setGrants((previous) => ({
+                                ...previous,
+                                [s.org]: toggle(previous[s.org] ?? [], right),
+                              }))
+                            }
+                          />
+                          {right}
+                        </label>
+                      ))}
+                  </fieldset>
+                ))}
+              <button disabled={busy}>
+                {t("Save new user", "புதிய பயனரைச் சேமி")}
+              </button>
+            </form>
+          )}
           <p>
             {t(
               "New assignments start inactive with no permissions.",
@@ -130,6 +214,62 @@ export default function Access({
           </label>
           {selected && (
             <>
+              {current.people.find((person) => person.person === selected) && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={async () => {
+                    const person = current.people?.find(
+                      (entry) => entry.person === selected,
+                    );
+                    if (
+                      !person ||
+                      !confirm(
+                        t(
+                          "Send a password reset link to this user?",
+                          "கடவுச்சொல் மீட்பு இணைப்பை அனுப்பவா?",
+                        ),
+                      )
+                    )
+                      return;
+                    wait(true);
+                    try {
+                      const { error } = await client!.functions.invoke(
+                        "manage-users",
+                        {
+                          body: {
+                            action: "recovery",
+                            scope: current.org,
+                            email: person.email,
+                          },
+                        },
+                      );
+                      report(
+                        error
+                          ? t(
+                              "Password reset request failed.",
+                              "கடவுச்சொல் மீட்பு கோரிக்கை தோல்வியடைந்தது.",
+                            )
+                          : t(
+                              "Password reset requested.",
+                              "கடவுச்சொல் மீட்பு கோரப்பட்டது.",
+                            ),
+                      );
+                    } catch {
+                      report(
+                        t(
+                          "Password reset request failed.",
+                          "கடவுச்சொல் மீட்பு கோரிக்கை தோல்வியடைந்தது.",
+                        ),
+                      );
+                    } finally {
+                      wait(false);
+                    }
+                  }}
+                >
+                  {t("Send password reset link", "கடவுச்சொல் மீட்பு இணைப்பை அனுப்பு")}
+                </button>
+              )}
               <p>
                 {t(
                   "First checkbox: allow. Second: allow delegation. Save each organisation separately.",

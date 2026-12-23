@@ -36,3 +36,14 @@ Owner reported deploying invite. Against the verified development URL, OPTIONS r
 ## 2026-12-24 - Admin authentication callbacks
 
 The reported localhost:3000 fallback did not match the ISSS callback. The Windows scripts now serve 127.0.0.1:4173; /admin consumes Supabase email callbacks. The invite/recovery flows require a password update before proceeding to MFA, and expired links show fresh-link guidance. Browser acceptance covered invite and recovery password updates, TOTP enrolment start, and an expired-link recovery request with the exact callback, using synthetic Auth responses. Start/HTTP 200/stop, lint, build, 13 Vitest tests and 12 Chromium tests passed. Hosted Auth settings and new invitation acceptance were not changed or verified in this run.
+
+### Hosted Auth integration - 2026-12-24
+
+The authenticated sangam-dev Dashboard listed the manually deployed invite function. The permanent Auth user is confirmed with a sign-in timestamp; ISS and PAP each have one active assignment with the owner's full catalog and delegation rights. Read-only SQL verified a verified MFA factor and an unexpired AAL2 session. Existing assignments were preserved; no bootstrap rerun. Set Site URL and added the exact 127.0.0.1:4173/admin allowed callback, preserving the existing localhost redirect; set ISSS_ADMIN_URL to the exact callback. Disabled public signup. No temporary identities or content created in this attempt; authorized invitation delivery and authenticated CMS acceptance remain pending.
+
+### Password-first Phase 06 revision
+
+Dashboard SQL applied the password-auth migration and explicitly selected optional MFA on sangam-dev. Dashboard deployment succeeded for manage-users; OPTIONS returned 200 and a credential-free POST returned 403. Hosted Auth returned disable_signup=true. Lint and build passed; Vitest 14/14 passed, including fail-closed MFA, AAL1 scoping, atomic grants, password rotation and audit checks against local PostgreSQL. Hosted password login, account provisioning and signed-in CMS/media tests are still pending. SMTP delivery was not tested.
+Playwright rerun with one worker: 13/13 passed, including mocked password-first AAL1 access. The earlier concurrent run had navigation timeouts and a missing mocked MFA policy response; the final serial run passed.
+
+Hosted read-only confirmation: sangam-dev has optional MFA enabled, the confirmed permanent administrator has a password configured, and the administrator retains two full active organisation assignments (ISS/PAP). The local admin tab currently shows the signed-out password form; no actual password exchange, new fixtures or publication occurred in this check. No password data was returned.

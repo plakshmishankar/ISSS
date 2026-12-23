@@ -39,7 +39,7 @@ create table storage.buckets(id text primary key,name text,public boolean,file_s
 create table storage.objects(bucket_id text,name text);
 alter table storage.objects enable row level security;
 grant usage on schema storage to authenticated; grant insert on storage.objects to authenticated;
-create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz default now(),banned_until timestamptz,deleted_at timestamptz);
+create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz default now(),banned_until timestamptz,deleted_at timestamptz,raw_app_meta_data jsonb,encrypted_password text);
 insert into auth.users(id,email) values ('${a}','a@example.test'),('${b}','b@example.test'),('${p}','p@example.test');
 create function auth.uid() returns uuid language sql as $$ select current_setting('mock.uid')::uuid $$;
 create function auth.jwt() returns jsonb language sql as $$ select jsonb_build_object('aal',current_setting('mock.aal')) $$;`);
@@ -49,6 +49,7 @@ create function auth.jwt() returns jsonb language sql as $$ select jsonb_build_o
       "202612230003_hall",
       "202612230004_cash",
       "202612230005_content",
+      "202612240001_password_auth",
     ]) {
       await owner.query(
         readFileSync("supabase/migrations/" + file + ".sql", "utf8").replace(

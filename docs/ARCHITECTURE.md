@@ -68,3 +68,7 @@ Live retry: the verified development invite endpoint is reachable, but the CLI d
 CLI authentication remains unverified after an alternate-resolver retry. Use authenticated access to the approved development project to reconcile the deployed invite version before proceeding with Auth changes.
 
 The owner reported manual invite deployment. The verified development endpoint returns 200 for preflight and 403 for POST without caller credentials. Verify the deployed version in the Dashboard and complete authorized invitation testing before closing the gate.
+
+### Password-first development auth
+
+[Password auth migration](../supabase/migrations/202612240001_password_auth.sql) sets assurance policy centrally in isss_can. Protected RPCs, Storage INSERT, invitation permission checks and private media preview inherit that policy without changing organisation grants or audit rules. [manage-users](../supabase/functions/manage-users/index.ts) uses the caller's validated session for scope and delegation, and the server-side Auth Admin API to create confirmed users. A private Auth metadata flag blocks protected work until GoTrue changes the password; the trigger clears the flag without copying any password data into ISSS records. The migration and development policy selection were applied via Dashboard SQL Editor; this did not record CLI migration history. Reconcile history before any future CLI push; do not replay this migration against sangam-dev.

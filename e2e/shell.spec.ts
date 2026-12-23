@@ -1,4 +1,4 @@
-﻿import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 test.beforeEach(async ({ page }) => {
   await page.route("**/rpc/isss_page", (route) =>
     route.fulfill({ contentType: "application/json", body: "null" }),
@@ -32,7 +32,7 @@ test("no guest dashboards or Ambai", async ({ page }) => {
   await page.goto("/admin/pap/dashboard");
   await expect(page.getByText("Bookings")).toHaveCount(0);
   await expect(
-    page.getByText(/Sign-in is not configured|Send sign-in link/),
+    page.getByText(/Sign-in is not configured|Password/),
   ).toBeVisible();
   await page.goto("/admin/amb/dashboard");
   await expect(page.getByText("Page not found")).toBeVisible();

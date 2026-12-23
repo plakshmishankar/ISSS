@@ -11,3 +11,9 @@ The owner supplied the permanent administrator identity in chat; do not substitu
 Owner reports invite deployed manually; the hosted endpoint passed preflight and unauthenticated POST denial. Signup is still enabled. Use the [manual bootstrap runbook](PERMISSIONS.md#phase-06-manual-bootstrap-sangam-dev-only) in the approved dashboard or share the authenticated dashboard to resume. No fixtures yet.
 
 Local auth flow and fixed-port scripts are ready. Configure the [exact sangam-dev Auth URLs](PERMISSIONS.md#fixed-local-development-auth-url) and send a fresh invitation; the old otp_expired link cannot be reused. Hosted acceptance remains open.
+
+Hosted update: permanent administrator already held full ISS/PAP rights and had verified MFA plus an AAL2 session; do not bootstrap again. Development callback and public-signup lockdown have been configured. Resume with controlled ISS editor, ISS reviewer and PAP-only test inboxes and the owner's signed-in app tab. Keep the existing administrator and audit history.
+
+Password-first update: migration and manage-users deployed in sangam-dev. Use the existing permanent administrator password at the local admin route, then provision ISS editor, separate ISS reviewer, and PAP-only fixtures through User access. Temporary passwords must change before scoped access. Live authenticated acceptance and fixture cleanup remain pending; SMTP is optional. Do not start Phase 07 until the revised gate passes.
+
+Owner reports setting the password; a hosted read-only check confirmed its presence, optional MFA and both administrator scopes. The local app tab is still signed out; share it after password sign-in to continue live acceptance. No email delivery gate and no Phase 07 before Phase 06 passes.

@@ -41,9 +41,11 @@ export default function Admin({
   );
   const [passwordRequired, setPasswordRequired] = useState(false);
   const passwordSaved = useRef(false);
+  const [mfaRequested, setMfaRequested] = useState(false);
+  const [usingMfa, setUsingMfa] = useState(false);
   const [signInMode, setSignInMode] = useState<
     "link" | "password" | "recovery"
-  >("link");
+  >("password");
   const [factor, setFactor] = useState<{ id: string; qr?: string }>();
   const failed = l
     ? "சரிபார்ப்பு தோல்வி. மீண்டும் முயலவும்."
@@ -76,6 +78,7 @@ export default function Admin({
         if (
           !passwordSaved.current &&
           (isPasswordCallback(data.session.access_token) ||
+            user.app_metadata?.isss_temporary_password === true ||
             sessionStorage.getItem("isss-password-setup") === user.id)
         ) {
           sessionStorage.setItem("isss-password-setup", user.id);
@@ -87,12 +90,19 @@ export default function Admin({
         if (current !== request) return;
         if (assurance.error) throw assurance.error;
         if (assurance.data.currentLevel !== "aal2") {
-          setScopes(null);
-          const factors = await api.auth.mfa.listFactors();
-          if (factors.error) throw factors.error;
-          if (current === request && factors.data.totp.length)
-            setFactor({ id: factors.data.totp[0].id });
-          return;
+          setUsingMfa(false);
+          const policy = await api.rpc("isss_login_policy");
+          if (current !== request) return;
+          if (mfaRequested || policy.error || policy.data !== false) {
+            setScopes(null);
+            const factors = await api.auth.mfa.listFactors();
+            if (factors.error) throw factors.error;
+            if (current === request && factors.data.totp.length)
+              setFactor({ id: factors.data.totp[0].id });
+            return;
+          }
+        } else {
+          setUsingMfa(true);
         }
         const result = await api.rpc("isss_context");
         if (result.error) throw result.error;
@@ -132,7 +142,7 @@ export default function Admin({
       clearInterval(timer);
       window.removeEventListener("focus", refresh);
     };
-  }, [failed]);
+  }, [failed, mfaRequested]);
   const home = <a href="/">{l ? "← முகப்பு" : "← Public site"}</a>;
   const out = session && (
     <button
@@ -145,11 +155,29 @@ export default function Admin({
       {l ? "வெளியேறு" : "Sign out"}
     </button>
   );
+  const security = session && scopes && (
+    <>
+      <button onClick={() => setPasswordRequired(true)}>
+        {l ? "கடவுச்சொல்லை மாற்று" : "Change password"}
+      </button>
+      {!usingMfa && (
+        <button
+          onClick={() => {
+            setScopes(null);
+            setMfaRequested(true);
+          }}
+        >
+          {l ? "அங்கீகாரத்தை அமை" : "Set up or verify MFA"}
+        </button>
+      )}
+    </>
+  );
   const frame = (body: ReactNode) => (
     <main className="wrap chooser">
       {home}
       {language}
       {out}
+      {security}
       <h1>{l ? "நிர்வாகம்" : "Administration"}</h1>
       {body}
       <p role="status">{message}</p>
@@ -442,6 +470,7 @@ export default function Admin({
           {language}
           <span>{session.email}</span>
           {out}
+          {security}
         </div>
         <h1>{orgs[scope.org][l]}</h1>
         {scope.org === "pap" ? (

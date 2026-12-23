@@ -60,3 +60,13 @@ Manual invite deployment reported by owner. Hosted endpoint smoke checks passed 
 ## 2026-12-24 - Development Auth callback and launch scripts
 
 Pinned the Windows start/stop scripts to http://127.0.0.1:4173 and documented /admin as the Supabase fallback and explicit redirect. Implemented invite/recovery password setup, expired-link guidance, password and email-link sign-in, and interrupted TOTP enrolment handling while preserving the AAL2 gate and no-auto-signup behavior. Smoke-tested launch, HTTP 200 on /admin, and stop. Lint, TypeScript/Vite build, Vitest 13/13 and Playwright 12/12 passed. Playwright used mocked Auth responses; live email delivery, MFA verification, signup lockdown, and Phase 06 completion remain pending. No remote changes.
+
+## 2026-12-24 - Hosted administrator and Auth settings
+
+Verified the confirmed permanent administrator, full active ISS/PAP assignments, verified MFA and an AAL2 session on sangam-dev. Configured the exact local admin callback and saved public-signup lockdown. Authorized invite delivery and live CMS acceptance are pending controlled test identities. Phase 07 has not started.
+
+## Password-first Phase 06 revision
+
+Implemented and deployed database-controlled MFA policy (optional only in sangam-dev), administrator provisioning/reset-link requests, password-first login and self-service changes. Public signup remains disabled. Hosted authenticated provisioning, review and publishing still require the owner's signed-in app tab. Phase 07 not started.
+
+Hosted follow-up: confirmed the permanent administrator password is configured, optional MFA is active, and both full organisation assignments remain. Actual password login and fixture-based acceptance are still pending a signed-in ISSS app session.

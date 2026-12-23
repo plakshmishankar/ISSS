@@ -18,3 +18,7 @@ The local name ISSS supersedes the initial directory request. The supplied brief
 The Phase 06 integration target is sangam-dev (seazofttgbqqbvtkcykr). The permanent administrator identity has been confirmed by the owner; live bootstrap and login are still pending. See [handoff](SESSION_CONTEXT.md).
 
 Local development uses http://127.0.0.1:4173 and the /admin Auth callback. The ISSS PowerShell start/stop scripts pin that origin. See [Auth configuration](PERMISSIONS.md#fixed-local-development-auth-url).
+
+Development only: verified that the confirmed permanent administrator has full active ISS and PAP assignments and an AAL2 session. Public signup was disabled; fixture-based live acceptance remains open.
+
+Development now uses password-first login with optional MFA. The permanent Auth account and grants were preserved. Administrator provisioning replaces SMTP as the required acceptance path; invitation and recovery email delivery are tracked separately.
