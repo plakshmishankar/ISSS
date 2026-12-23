@@ -1,0 +1,17 @@
+﻿{
+  "compilerOptions": {
+    "module": "ESNext",
+    "target": "ES2022",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "types": ["vite/client", "node"],
+    "rootDir": ".",
+    "outDir": "dist"
+  },
+  "include": ["src", "e2e", "*.config.ts"]
+}

@@ -1,5 +1,5 @@
-# Handoff — 2026-12-23
+﻿# Handoff — 2026-12-23
 
-Phase 00 design delivered. Stop for owner review. No active build, dependencies, migrations, linked services or remote. No approved Ambai snapshot; proceed greenfield unless one is supplied and authorised.
+Phase 01 complete locally. See PROGRESS.md for results and README.md for commands. Preview with npm run preview -- --host 127.0.0.1 --port 4173. Routes: /, /admin, /admin/iss/dashboard and /admin/pap/dashboard. Synthetic preview only; route recognition is not authorisation. No remote, deployment, legacy snapshot or Supabase connection configured.
 
-After Phase 01 approval: verify ISSS root, read the foundation gate and architecture, scaffold in place without overwriting planning files, add shared UI and bilingual layouts, then configure isolated environments and CI. Record actual build and test commands and results. Do not start identity implementation until Phase 02 approval.
+Await Phase 02 approval. Then review PERMISSIONS.md, confirm new isolated targets and initial admin policy before provisioning. Replace guest previews with authenticated, grant-checked access. Keep AMB external only. Branding, Tamil wording and external destination remain provisional or unset.

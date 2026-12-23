@@ -1,0 +1,339 @@
+﻿:root {
+  --ink: #123f3c;
+  --accent: #a54422;
+  --cream: #fff5e3;
+  --line: #e6e2d7;
+  color: var(--ink);
+  font:
+    16px/1.55 "Segoe UI",
+    Arial,
+    sans-serif;
+  background: #fffefa;
+}
+* {
+  box-sizing: border-box;
+}
+a,
+button {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+button,
+.btn,
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+button {
+  border: none;
+  background: none;
+  padding: 8px;
+  font-size: inherit;
+}
+a:hover,
+button:hover,
+[aria-current] {
+  color: var(--accent);
+}
+:focus-visible {
+  outline: 3px solid #d47922;
+  outline-offset: 3px;
+}
+.skip {
+  position: absolute;
+  top: -100px;
+  background: white;
+  z-index: 3;
+}
+.skip:focus {
+  top: 0;
+}
+.wrap {
+  width: min(88%, 1240px);
+  margin: auto;
+}
+.bar,
+nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2vw, 34px);
+  font-size: 15px;
+  font-weight: 500;
+}
+.bar {
+  min-height: 84px;
+  flex-wrap: wrap;
+}
+.brand {
+  margin-right: auto;
+  font: bold 31px Georgia;
+  letter-spacing: 2px;
+}
+.brand svg,
+.cards svg,
+em {
+  color: var(--accent);
+}
+.btn {
+  background: var(--ink);
+  color: white;
+  padding: 12px 20px;
+  border-radius: 8px;
+}
+.btn:hover {
+  background: #23655e;
+  color: white;
+}
+.mobile {
+  display: none;
+}
+.hero {
+  background: linear-gradient(110deg, #fff9ee, #ffe9bf);
+  position: relative;
+  overflow: hidden;
+}
+.art {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: min(56%, 870px);
+  mask-image: linear-gradient(90deg, transparent, #000 22%);
+}
+.copy {
+  position: relative;
+  width: 54%;
+  padding: clamp(56px, 6vw, 104px) 0;
+}
+small {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+small:before {
+  content: "";
+  display: inline-block;
+  width: 36px;
+  border-top: 2px solid;
+  vertical-align: middle;
+  margin-right: 12px;
+}
+h1,
+h2,
+h3 {
+  font:
+    500 42px/1.1 Georgia,
+    serif;
+  margin: 20px 0;
+  letter-spacing: -0.03em;
+}
+.copy h1 {
+  font-size: clamp(36px, 5.05vw, 75px);
+}
+p {
+  color: #495e5a;
+  margin: 0;
+}
+.copy p {
+  font-size: 19px;
+  max-width: 455px;
+  margin-bottom: 28px;
+}
+.copy .btn {
+  gap: 20px;
+  padding: 14px 23px;
+}
+section {
+  padding: 30px 0 58px;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+.cards a {
+  padding: 26px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: white;
+}
+.cards a:hover {
+  border-color: var(--accent);
+}
+.cards .arrow {
+  float: right;
+  color: var(--ink);
+}
+h3 {
+  font-size: 24px;
+  margin: 18px 0 10px;
+}
+.cards p {
+  font-size: 15px;
+}
+.chooser {
+  padding-top: 8vh;
+}
+.chooser a {
+  margin: 10px 20px 10px 0;
+}
+.admin {
+  display: flex;
+  min-height: 100vh;
+}
+.admin main {
+  padding: 3vw;
+  flex: 1;
+  min-width: 0;
+}
+aside {
+  background: var(--ink);
+  color: white;
+  padding: 20px;
+}
+aside nav {
+  flex-direction: column;
+  align-items: start;
+  padding: 18px;
+}
+aside a:hover,
+aside button:hover {
+  color: #ffce85;
+}
+select,
+input {
+  font: inherit;
+  padding: 9px;
+  border: 1px solid #8eaaa3;
+  border-radius: 6px;
+  max-width: 100%;
+}
+table {
+  width: 100%;
+  margin-top: 24px;
+  border-collapse: collapse;
+}
+th,
+td {
+  text-align: left;
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+}
+th {
+  background: var(--cream);
+}
+:lang(ta) {
+  line-height: 1.55;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+html[lang="ta"] h1 {
+  font-size: clamp(26px, 3vw, 46px);
+}
+@media (max-width: 1050px) {
+  .cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  header nav {
+    display: none;
+  }
+  header nav.show {
+    display: flex;
+    order: 5;
+    width: 100%;
+    padding-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .mobile {
+    display: flex;
+  }
+  .copy p {
+    max-width: 85%;
+  }
+}
+@media (max-width: 760px) {
+  .admin {
+    display: block;
+  }
+  .admin nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding: 6px;
+  }
+  aside {
+    padding: 8px;
+  }
+  .bar {
+    gap: 6px;
+    font-size: 13px;
+    min-height: 70px;
+  }
+  .brand {
+    font-size: 21px;
+    gap: 2px;
+  }
+  .brand svg {
+    width: 26px;
+  }
+  header .btn {
+    padding: 9px;
+  }
+  header button {
+    padding: 4px;
+  }
+  header .btn svg {
+    display: none;
+  }
+  .copy {
+    width: 100%;
+    padding: 44px 0 0;
+  }
+  .copy h1 {
+    font-size: 9.6vw;
+  }
+  .copy p {
+    font-size: 16px;
+    max-width: none;
+  }
+  .art {
+    position: static;
+    width: 100%;
+    display: block;
+    mask: none;
+  }
+  .hero {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  h1,
+  h2 {
+    font-size: 32px;
+  }
+  .admin main {
+    padding: 18px;
+  }
+  .admin .bar {
+    gap: 14px;
+  }
+  .cards {
+    gap: 12px;
+  }
+}
+@media (max-width: 560px) {
+  .cards {
+    grid-template-columns: 1fr;
+  }
+  .wrap {
+    width: 91%;
+  }
+  .cards a {
+    padding: 20px;
+  }
+  section {
+    padding-top: 16px;
+  }
+}
