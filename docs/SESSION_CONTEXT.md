@@ -1,5 +1,5 @@
 ﻿# Handoff — 2026-12-23
 
-Phase 03 local database gate passed. See PROGRESS.md for evidence and ARCHITECTURE.md for the RPC contract. No remote migration or financial configuration applied. Phase 02 still needs verified isolated Supabase Auth, invitation, TOTP and PostgREST checks per PERMISSIONS.md.
+Phase 04 local gate passed. See PROGRESS.md and ARCHITECTURE.md. The configured browser client cannot apply DDL. Verify the isolated ISSS development target and apply only the missing 202612230003_hall.sql migration with an authorised database connection. Confirm owner, MFA, PAP grants, open fiscal period, timezone, rates and cancellation rules before operational use. Real signed-in Supabase integration remains unverified.
 
-Stop for Phase 04 approval. Next: Papanasam bookings with synthetic rules, scoped availability constraints and booking numbers allocated inside the booking transaction. Keep Ambai external only.
+Stop for separate Phase 05 approval (hall finance and receipts). Keep AMB external only.

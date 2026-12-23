@@ -32,3 +32,12 @@ Separate local development, disposable CI test and production Supabase targets, 
 - isss_ledger: finance.view only, up to 100 entries per organisation and fiscal period after a journal number. Amounts return as text. The private journal_lines view derives balanced positive debit and negative credit from one immutable request.
 
 Numbers are scoped by organisation, fiscal period and series. Booking allocation remains internal for Phase 04. Receipt numbers are optional; receipt rendering comes later. No live periods, accounts, currencies or balances are seeded. Current design supports two-leg postings, two decimal places and mandatory independent approval; confirm fiscal and currency settings before operational use. Cross-organisation transfers are not enabled.
+
+## Phase 04 — hall bookings
+
+[Hall migration](../supabase/migrations/202612230003_hall.sql) follows identity and finance. No operational data is seeded. The browser uses isss_hall(scope, month_start) and isss_hall_write(scope, action, payload) under current grants and MFA. Calendar-only viewers see occupied times, not people or charges. The private hall log records actor, action and booking snapshots. AMB has no local access.
+
+- A settings manager defines each physical room once with its IANA timezone. Create daily slots with separate standard/member amounts. Full day is 00:00–24:00. Retire a tariff and create another to change prices; existing bookings retain terms.
+- An open fiscal period must cover the first day. Creation needs bookings.create and customers.view; the booking form also requires bookings.view. Assign calendar.view for the grid. Customers are scoped to one hall. Membership is operator-entered pending approved evidence rules.
+- Each inclusive date receives the same half-open slot. Native GiST exclusion protects room/time occupancy even across different tariffs. The same transaction allocates the booking number and records the confirmed price. Extensions append days at the original rate. The implementation bounds a booking to 366 days including extensions.
+- Cancellation requires a reason. Occupancy remains until a different authorised user approves. Rejection restores confirmed status. No refund, payment or journal is generated. Confirm operational limits and cancellation policies before live use.

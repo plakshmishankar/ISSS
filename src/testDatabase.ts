@@ -1,0 +1,66 @@
+﻿import EmbeddedPostgres from "embedded-postgres";
+import { randomUUID } from "node:crypto";
+import { mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+import type { Client } from "pg";
+export async function withDatabase(
+  run: (ctx: {
+    clients: Client[];
+    a: string;
+    b: string;
+    p: string;
+  }) => Promise<void>,
+) {
+  const db = new EmbeddedPostgres({
+    databaseDir: mkdtempSync(join(tmpdir(), "isss-test-")),
+    password: randomUUID(),
+    authMethod: "scram-sha-256",
+    port: 50000 + Math.floor(Math.random() * 10000),
+    postgresFlags: ["-h", "127.0.0.1"],
+    persistent: false,
+    onLog: () => {},
+  });
+  await db.initialise();
+  await db.start();
+  const clients = Array.from({ length: 6 }, () => db.getPgClient());
+  try {
+    await Promise.all(clients.map((c) => c.connect()));
+    const [owner, , checker] = clients;
+    const a = randomUUID(),
+      b = randomUUID(),
+      p = randomUUID();
+    await owner.query(`create role anon; create role authenticated; create schema auth;
+create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz default now(),banned_until timestamptz,deleted_at timestamptz);
+insert into auth.users(id,email) values ('${a}','a@example.test'),('${b}','b@example.test'),('${p}','p@example.test');
+create function auth.uid() returns uuid language sql as $$ select current_setting('mock.uid')::uuid $$;
+create function auth.jwt() returns jsonb language sql as $$ select jsonb_build_object('aal',current_setting('mock.aal')) $$;`);
+    for (const file of [
+      "202612230001_identity",
+      "202612230002_finance",
+      "202612230003_hall",
+    ]) {
+      await owner.query(
+        readFileSync("supabase/migrations/" + file + ".sql", "utf8").replace(
+          /^\uFEFF/,
+          "",
+        ),
+      );
+    }
+    await owner.query(`select isss.bootstrap('iss','${a}');select isss.bootstrap('pap','${p}');
+insert into isss.accounts values('${b}',true);
+insert into isss.assignments(org,person,status,rights) select code,'${b}','active','{finance.approve,finance.reject}' from isss.organisations;
+insert into isss.ledger_accounts(org,code) select o.code,x from isss.organisations o,unnest('{cash,income}'::text[]) x;
+insert into isss.ledger_accounts(org,code) values('pap','private');
+insert into isss.fiscal_periods(org,period,starts,ends) select code,'FY','2026-01-01','2026-12-31' from isss.organisations;`);
+    for (const c of clients.slice(1))
+      await c.query(
+        `set role authenticated;set mock.uid='${c === checker ? b : a}';set mock.aal='aal2'`,
+      );
+    await run({ clients, a, b, p });
+  } finally {
+    await Promise.allSettled(clients.map((c) => c.end()));
+    await db.stop();
+  }
+}

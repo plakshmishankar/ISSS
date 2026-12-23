@@ -3,6 +3,7 @@ import { PanelLeft } from "lucide-react";
 import { adminOrg, orgs } from "./config";
 import { client, type Scope } from "./identity";
 import Access from "./Access";
+import Hall from "./Hall";
 import { Directory } from "./Directory";
 export default function Admin({
   path,
@@ -268,7 +269,16 @@ export default function Admin({
           {out}
         </div>
         <h1>{orgs[scope.org][l]}</h1>
-        <Directory org={scope.org} l={l} rights={scope.rights} />
+        {scope.org === "pap" ? (
+          <Hall
+            key={session.id + scope.rights.join()}
+            scope={scope}
+            l={l}
+            self={session.id}
+          />
+        ) : (
+          <Directory org={scope.org} l={l} rights={scope.rights} />
+        )}
         <Access
           key={session.id + JSON.stringify(scopes)}
           scopes={scopes}

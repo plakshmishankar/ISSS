@@ -1,0 +1,92 @@
+﻿.hall {
+  max-width: 1080px;
+}
+.hallbar,
+.hall form {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.hallbar {
+  justify-content: space-between;
+}
+.hall form {
+  align-items: flex-end;
+}
+.hall form label {
+  display: grid;
+  gap: 5px;
+  max-width: 100%;
+  min-width: 0;
+}
+.hall select,
+.hall input {
+  min-width: 0;
+  width: 100%;
+  background: white;
+  color: var(--ink);
+}
+.hallbar input,
+.hall > label input {
+  width: auto;
+}
+.hall article,
+.hall > details,
+.hall > label {
+  display: block;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin: 12px 0;
+  background: white;
+  overflow-wrap: anywhere;
+}
+.hall summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 6px 0;
+}
+.month {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 16px;
+  text-align: center;
+}
+.month button {
+  background: #edf4f2;
+  border-radius: 6px;
+  min-height: 54px;
+  justify-content: space-between;
+}
+.month button[aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+}
+.month b {
+  background: #ffcf9f;
+  color: #642707;
+  font-size: 12px;
+  border-radius: 24px;
+  padding: 2px 7px;
+}
+.hall [role="status"] {
+  background: var(--cream);
+  padding: 12px;
+  position: sticky;
+  top: 0;
+}
+@media (max-width: 600px) {
+  .month button {
+    flex-direction: column;
+    padding: 4px;
+    gap: 2px;
+  }
+  .month strong {
+    font-size: 12px;
+  }
+  .hall form label {
+    width: 100%;
+  }
+}

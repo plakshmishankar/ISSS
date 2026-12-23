@@ -1,4 +1,4 @@
-﻿import { test, expect } from "@playwright/test";
+﻿import { test, expect, type Page } from "@playwright/test";
 test("keyboard and Tamil persistence", async ({ page }) => {
   await page.goto("/");
   await page.keyboard.press("Tab");
@@ -34,24 +34,7 @@ test("no guest dashboards or Ambai", async ({ page }) => {
 test("scoped matrix, template limits and current-grant refresh", async ({
   page,
 }) => {
-  await page.addInitScript(() => {
-    const encode = (value: object) =>
-      btoa(JSON.stringify(value)).replace(/=/g, "");
-    const exp = Math.floor(Date.now() / 1000) + 3600;
-    localStorage.setItem(
-      "sb-127-auth-token",
-      JSON.stringify({
-        access_token:
-          encode({ alg: "HS256" }) +
-          "." +
-          encode({ aal: "aal2", exp, sub: "manager" }) +
-          ".YWJj",
-        refresh_token: "synthetic",
-        expires_at: exp,
-        user: { id: "manager", email: "manager@example.test" },
-      }),
-    );
-  });
+  await authenticate(page);
   let revoked = false;
   await page.route("http://127.0.0.1:54321/**", (route) => {
     const req = route.request();
@@ -99,4 +82,116 @@ test("scoped matrix, template limits and current-grant refresh", async ({
   await page.evaluate(() => window.dispatchEvent(new Event("focus")));
   await expect(page.getByText("Access denied")).toBeVisible();
   await expect(page.getByText("Members", { exact: true })).toHaveCount(0);
+});
+async function authenticate(page: Page) {
+  await page.addInitScript(() => {
+    const encode = (value: object) =>
+      btoa(JSON.stringify(value)).replace(/=/g, "");
+    const exp = Math.floor(Date.now() / 1000) + 3600;
+    localStorage.setItem(
+      "sb-127-auth-token",
+      JSON.stringify({
+        access_token:
+          encode({ alg: "HS256" }) +
+          "." +
+          encode({ aal: "aal2", exp, sub: "manager" }) +
+          ".YWJj",
+        refresh_token: "synthetic",
+        expires_at: exp,
+        user: { id: "manager", email: "manager@example.test" },
+      }),
+    );
+  });
+}
+test("hall calendar calculates a member quote and submits scoped dates", async ({
+  page,
+}) => {
+  await authenticate(page);
+  let saved = false;
+  await page.route("http://127.0.0.1:54321/**", (route) => {
+    const r = route.request();
+    const rpc = r.url().split("/").pop();
+    if (rpc === "isss_context")
+      return route.fulfill({
+        json: [
+          {
+            org: "pap",
+            rights: [
+              "bookings.view",
+              "bookings.create",
+              "customers.view",
+              "calendar.view",
+            ],
+            people: null,
+            history: null,
+          },
+        ],
+      });
+    if (rpc === "isss_hall_write") {
+      expect(r.postDataJSON()).toEqual({
+        scope: "pap",
+        action: "book",
+        payload: {
+          customer: "c",
+          tariff: "t",
+          first_day: "2026-05-01",
+          last_day: "2026-05-02",
+        },
+      });
+      saved = true;
+      return route.fulfill({ json: "b" });
+    }
+    if (rpc === "isss_hall")
+      return route.fulfill({
+        json: {
+          rooms: [{ id: 1, label: "Main" }],
+          customers: [
+            { id: "c", name: "Fixture", phone: "1234567890", member: true },
+          ],
+          rates: [
+            {
+              id: "t",
+              room: 1,
+              label: "Day",
+              active: true,
+              opens: "00:00",
+              closes: "24:00",
+              standard: "120.00",
+              member: "100.25",
+            },
+          ],
+          entries: saved
+            ? [
+                {
+                  room: 1,
+                  id: "b",
+                  customer: "c",
+                  first_day: "2026-05-01",
+                  last_day: "2026-05-02",
+                  slot: "Day",
+                  opens: "00:00",
+                  closes: "24:00",
+                  period: "FY",
+                  number: 1,
+                  total: "200.50",
+                  status: "confirmed",
+                },
+              ]
+            : [],
+        },
+      });
+    return route.fulfill({
+      json: { id: "manager", email: "manager@example.test", factors: [] },
+    });
+  });
+  await page.goto("/admin/pap/dashboard");
+  await page.getByLabel("Find customer").fill("Fix");
+  await page.getByRole("combobox", { name: "Customer" }).selectOption("c");
+  await page.getByRole("combobox", { name: "Rate and slot" }).selectOption("t");
+  await page.getByLabel("First day").fill("2026-05-01");
+  await page.getByLabel("Last day").fill("2026-05-02");
+  await expect(page.locator("output")).toHaveText("Total 200.50");
+  page.once("dialog", (d) => d.accept());
+  await page.getByRole("button", { name: "Confirm booking" }).click();
+  await expect(page.locator("article")).toContainText("PAP-FY-1");
 });

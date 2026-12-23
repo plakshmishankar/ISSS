@@ -24,3 +24,9 @@ npm run lint passed; npm test 8/8 including disposable PGlite PostgreSQL with si
 Implemented tenant-owned finance tables, immutable balanced postings, decisions, reversals, audit, scoped reads and transactional series. No remote migrations, legacy data or production connections.
 
 npm run lint passed; npm test 9/9; npm run build including TypeScript passed; npm run e2e 4/4 Chromium. Fresh identity and finance replay on disposable PostgreSQL 17 with simulated Auth and six connections: three parallel retries produced one posting; twelve additional concurrent requests produced journal and receipt numbers 2–13. PAP independently started at 1. Cross-tenant links/reads, suspended access, self-approval, tampering, rejected execution, closed periods and duplicate reversals failed as expected. Phase 02 live integration still pending.
+
+## 2026-12-23 — Phase 04 local acceptance passed
+
+Added bilingual PAP calendar, customer search/create/edit, room and rate settings, bookings, daily occupancy, extensions and independent cancellation review. Shared disposable PostgreSQL fixture replays all three migrations. npm run lint and npm run build (including typecheck) passed. npm test -- --no-file-parallelism passed 10/10; npm run e2e passed 5/5 after correcting the customer selector. Verified one race winner, adjacent slots, independent tenants, price snapshots, full-day conflicts, rollback and cancellation release. Browser booking test used simulated RPCs.
+
+Ignored local configuration detected. Read-only Supabase checks: Auth settings 200, anonymous context and ledger denied (42501), hall RPC unavailable (PGRST202). Preview displayed email sign-in. No remote writes, live invitations or legacy connections.
