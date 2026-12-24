@@ -22,3 +22,5 @@ Local development uses http://127.0.0.1:4173 and the /admin Auth callback. The I
 Development only: verified that the confirmed permanent administrator has full active ISS and PAP assignments and an AAL2 session. Public signup was disabled; fixture-based live acceptance remains open.
 
 Development now uses password-first login with optional MFA. The permanent Auth account and grants were preserved. Administrator provisioning replaces SMTP as the required acceptance path; invitation and recovery email delivery are tracked separately.
+
+The revised Phase 06 password-first acceptance passed in sangam-dev without SMTP. Optional email delivery remains deferred.

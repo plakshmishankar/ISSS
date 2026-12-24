@@ -8,8 +8,8 @@ const headers = {
 
 Deno.serve(async (request) => {
   if (request.method === "OPTIONS") return new Response(null, { headers });
-  const reply = (status: number) =>
-    Response.json({ ok: status === 200 }, { status, headers });
+  const reply = (status: number, code?: string) =>
+    Response.json({ ok: status === 200, code }, { status, headers });
   const authorization = request.headers.get("Authorization");
   if (request.method !== "POST" || !authorization) return reply(403);
 
@@ -88,14 +88,21 @@ Deno.serve(async (request) => {
       user_metadata: { display_name: name.trim() },
       app_metadata: { isss_temporary_password: true },
     });
-    if (created.error || !created.data.user) return reply(409);
+    if (created.error || !created.data.user) {
+      // Report only the Auth service's machine code, never request data or error text.
+      const code = created.error?.code;
+      return reply(
+        409,
+        code && /^[a-z_]{1,60}$/.test(code) ? code : "auth_create_failed",
+      );
+    }
     const assigned = await caller.rpc("isss_provision", {
       subject: created.data.user.id,
       address: email,
       grants,
     });
     // If grants cannot be confirmed, no partial assignments are committed.
-    return reply(assigned.error ? 409 : 200);
+    return assigned.error ? reply(409, "assignment_failed") : reply(200);
   } catch {
     return reply(400);
   }

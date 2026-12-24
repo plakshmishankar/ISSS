@@ -47,3 +47,24 @@ Dashboard SQL applied the password-auth migration and explicitly selected option
 Playwright rerun with one worker: 13/13 passed, including mocked password-first AAL1 access. The earlier concurrent run had navigation timeouts and a missing mocked MFA policy response; the final serial run passed.
 
 Hosted read-only confirmation: sangam-dev has optional MFA enabled, the confirmed permanent administrator has a password configured, and the administrator retains two full active organisation assignments (ISS/PAP). The local admin tab currently shows the signed-out password form; no actual password exchange, new fixtures or publication occurred in this check. No password data was returned.
+
+### Hosted Phase 06 password-first acceptance
+
+Verified the permanent administrator's password-authenticated AAL1 session with ISS and PAP scopes and switched organisations in the UI. The hosted manage-users function provisioned separate ISS editor, ISS reviewer and PAP-only temporary accounts without SMTP. The live acceptance sequence passed: temporary-password restrictions and rotation; each account's organisation scope; PAP upload/draft/preview denial; unsupported upload MIME and unsafe embed denial; PNG upload; draft/edit and private preview; self-approval denial; independent approval; anonymous page/media visibility after publishing; withdrawal and archive. Both fixture revisions reached archive. Retired and banned the three exact fixture accounts with access audit history preserved; deleted the single fixture PNG. Archived revisions and inactive identity references remain to preserve immutable audit history. Earlier provisioning attempts returned 409; a code deployment with safe error codes was followed by successful provisioning. SMTP delivery remains optional and unverified.
+Hosted fixture reconciliation returned no failed-attempt orphan accounts, three retired identities, zero fixture media objects, and eight preserved content audit entries.
+
+### Phase 07 local foundation validation
+
+Lint and TypeScript/Vite build passed. Vitest passed 15/15, including scoped event mutations, private budgets, one published revision, closed registration, duplicate intake, and venue requests leaving bookings/journals unchanged. Playwright passed 13/13 on one worker. These checks are local; no Phase 07 migration or release was applied to sangam-dev.
+
+### sangam-dev migration history reconciliation audit
+
+Read-only hosted catalog comparison against a disposable replay, including required data and migration ledger: 003 hall, 004 cash, 005 content and 202612240001 password auth are fully present but unrecorded; 202612240002 events is absent. No partial migration found. See [migration audit and commands](MIGRATIONS.md). No repair or deployment executed.
+
+## Phase 07 — migration and promotional acceptance
+
+CLI and SQL confirmed the repaired seven-version baseline. Dry-run proposed only event promotions; CLI applied it to sangam-dev and listed all eight versions on both sides. No database reset or other project touched.
+
+Live signed-in ISS acceptance: uploaded event images to private Storage, saved branded drafts, verified anonymous draft/media and admin denial, published the same public header/title/logo without budget, checked upcoming gallery privacy and completed gallery delivery, rejected closed registration, and accepted a synthetic venue enquiry. Hosted counts bookings/journals/requests moved from 0/0/0 to 0/0/1. Rendered a 1500x660 banner using the live revision and followed its event URL. A corrupt synthetic PNG passed signature-only serving but failed browser decoding; event upload now also checks decode before upload, and valid canvas-generated fixtures rendered correctly. The shared-browser download capture timed out; local Chromium verified both download signatures and decoded the QR to the exact public route. Both hosted publications were withdrawn, public fixture count is zero, and CLI deleted exactly six synthetic images. Retained revisions, enrolment-free test enquiry and immutable audit.
+
+Lint and build passed; full Vitest 15/15 plus the extended event/gallery test, and Playwright 14/14. Build retains the existing large-chunk warning. npm audit at installation reported zero vulnerabilities.

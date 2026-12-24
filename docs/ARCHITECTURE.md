@@ -72,3 +72,9 @@ The owner reported manual invite deployment. The verified development endpoint r
 ### Password-first development auth
 
 [Password auth migration](../supabase/migrations/202612240001_password_auth.sql) sets assurance policy centrally in isss_can. Protected RPCs, Storage INSERT, invitation permission checks and private media preview inherit that policy without changing organisation grants or audit rules. [manage-users](../supabase/functions/manage-users/index.ts) uses the caller's validated session for scope and delegation, and the server-side Auth Admin API to create confirmed users. A private Auth metadata flag blocks protected work until GoTrue changes the password; the trigger clears the flag without copying any password data into ISSS records. The migration and development policy selection were applied via Dashboard SQL Editor; this did not record CLI migration history. Reconcile history before any future CLI push; do not replay this migration against sangam-dev.
+
+### Phase 07 events foundation
+
+The [events migration](../supabase/migrations/202612240002_events.sql) stores trust-only event revisions, immutable publication audit and private requests in the RLS schema. The admin editor previews and saves one revision at a time; list and detail pages read the same public projection, which excludes budgets. Publishing replaces the previous revision; a withdrawn or superseded revision cannot receive requests. Public registration is closed unless explicitly enabled and the event is upcoming. Venue enquiries create an intake row only; they do not call booking or financial operations. The migration is local until Phase 07 development integration.
+
+The [development migration audit](MIGRATIONS.md) records the verified manual applications, the pending events migration and the exact reconciliation commands.

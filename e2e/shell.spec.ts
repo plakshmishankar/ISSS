@@ -1,4 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
+import { readFile } from "node:fs/promises";
+import jsQR from "jsqr";
 test.beforeEach(async ({ page }) => {
   await page.route("**/rpc/isss_page", (route) =>
     route.fulfill({ contentType: "application/json", body: "null" }),
@@ -445,4 +447,78 @@ test("editor rejects mislabeled files and previews a private upload through the 
     "naturalWidth",
     1,
   );
+});
+
+test("event promotion exports PNG/PDF and the QR resolves to the published revision", async ({
+  page,
+  baseURL,
+}) => {
+  await authenticate(page);
+  const event = {
+    id: "fixture",
+    slug: "cultural-day",
+    title: "Cultural Day",
+    header: "Sangam programme",
+    description: "Programme details",
+    venue: "Development hall",
+    starts: "2099-01-01T10:00:00Z",
+    ends: "2099-01-01T12:00:00Z",
+    sponsors: "Supporters",
+    registration_open: false,
+    state: "published",
+  };
+  await page.route("**/rpc/isss_context", (route) =>
+    route.fulfill({
+      json: [
+        {
+          org: "iss",
+          rights: ["events.view"],
+          catalog: ["events.view"],
+          people: null,
+          history: null,
+        },
+      ],
+    }),
+  );
+  await page.route("**/rpc/isss_event_admin", (route) =>
+    route.fulfill({ json: [event] }),
+  );
+  await page.route("**/rpc/isss_events", (route) =>
+    route.fulfill({ json: [event] }),
+  );
+  await page.goto("/admin/iss/dashboard");
+  await page
+    .getByRole("button", { name: "Design and export promotion" })
+    .click();
+  await page.getByLabel("Layout").selectOption("banner");
+  await page.getByLabel("Theme").selectOption("evening");
+  const png = page.getByRole("button", { name: "PNG", exact: true });
+  await expect(png).toBeEnabled();
+  const pixels = await page
+    .locator("canvas")
+    .evaluate((element: HTMLCanvasElement) => {
+      const { data } = element
+        .getContext("2d")!
+        .getImageData(element.width - 300, element.height - 300, 220, 220);
+      return Array.from(data);
+    });
+  const decoded = jsQR(Uint8ClampedArray.from(pixels), 220, 220);
+  expect(decoded?.data).toBe(`${baseURL}/events/cultural-day`);
+  for (const [label, signature] of [
+    ["PNG", "89504e470d0a1a0a"],
+    ["PDF", "255044462d"],
+  ]) {
+    const download = page.waitForEvent("download");
+    await page.getByRole("button", { name: label, exact: true }).click();
+    const file = await readFile((await (await download).path())!);
+    expect(file.toString("hex").startsWith(signature)).toBe(true);
+  }
+  await page.goto("/events");
+  await page.getByRole("link", { name: "Event details" }).click();
+  await expect(page).toHaveURL(decoded!.data);
+  await expect(page.getByText("Cultural Day", { exact: true })).toBeVisible();
+  await expect(page.getByText("Sangam programme")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Register", exact: true }),
+  ).toHaveCount(0);
 });

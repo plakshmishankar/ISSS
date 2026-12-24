@@ -16,6 +16,7 @@ import { brand, sections, externalLink } from "./config";
 import { pages, Blocks, SiteLinks, usePublishedPage } from "./Content";
 import Landscape from "./Landscape";
 import Admin from "./Admin";
+import { PublicEvents } from "./Events";
 import "./style.css";
 const icons = [GraduationCap, HeartHandshake, CalendarDays, Landmark];
 const ambai = externalLink(import.meta.env.VITE_AMBAI_URL);
@@ -176,6 +177,11 @@ function App() {
             </div>
           </div>
         </div>
+        {/^\/events(?:\/[a-z][a-z0-9-]{0,59})?$/.test(path) && (
+          <div className="wrap">
+            <PublicEvents l={l} slug={path.split("/")[2]} />
+          </div>
+        )}
         {published && (
           <section className="wrap">
             <Blocks blocks={published.blocks} />

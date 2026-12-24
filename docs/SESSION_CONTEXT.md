@@ -17,3 +17,11 @@ Hosted update: permanent administrator already held full ISS/PAP rights and had 
 Password-first update: migration and manage-users deployed in sangam-dev. Use the existing permanent administrator password at the local admin route, then provision ISS editor, separate ISS reviewer, and PAP-only fixtures through User access. Temporary passwords must change before scoped access. Live authenticated acceptance and fixture cleanup remain pending; SMTP is optional. Do not start Phase 07 until the revised gate passes.
 
 Owner reports setting the password; a hosted read-only check confirmed its presence, optional MFA and both administrator scopes. The local app tab is still signed out; share it after password sign-in to continue live acceptance. No email delivery gate and no Phase 07 before Phase 06 passes.
+
+Phase 06 revised gate passed in sangam-dev; see the build log. Temporary identities were suspended and banned, the test PNG removed, and test revisions archived for immutable audit retention. Next: Phase 07 in MASTER_PLAN.md. SMTP verification is not a gate.
+
+Phase 07 started locally: event revisions, preview/publish/withdraw, public list/detail, scoped budgets, registration toggle and separate venue enquiry intake. Still needed before Phase 07 acceptance: themed promotional templates, QR and PNG/PDF exports, completed galleries, and hosted development verification. No Phase 07 migration deployed.
+
+Remote history reconciliation is pending execution. See [migration audit and commands](MIGRATIONS.md): repair only the four verified manual applications, then dry-run and deploy the events migration normally.
+
+Phase 07 complete in sangam-dev with repository frontend tested locally against hosted data. All eight migrations recorded; no history repair pending. Browser automation verified QR destination and PNG/PDF binaries locally; the hosted-backed app rendered its banner, canonical link and completed gallery. Fixture publications withdrawn and six images removed. One synthetic enquiry plus revision/audit records remain private. Printed QR codes use the served app origin; use a reachable deployment origin for distribution. No Phase 08 work.

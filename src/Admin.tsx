@@ -10,6 +10,7 @@ import {
 } from "./identity";
 import Access from "./Access";
 import Publisher from "./Publisher";
+import { EventsAdmin } from "./Events";
 import Cashbook from "./Cashbook";
 import Hall from "./Hall";
 import { Directory } from "./Directory";
@@ -448,6 +449,9 @@ export default function Admin({
               <a href="#publisher">{l ? "உள்ளடக்கம்" : "Website content"}</a>
             )}
             {scope.people && <a href="#users">{l ? "பயனர்கள்" : "Users"}</a>}
+            {scope.org === "iss" && scope.rights.includes("events.view") && (
+              <a href="#events">{l ? "நிகழ்வுகள்" : "Events"}</a>
+            )}
             {home}
           </nav>
         )}
@@ -497,6 +501,9 @@ export default function Admin({
         )}
         {scope.org === "iss" && scope.rights.includes("content.view") && (
           <Publisher key={session.id} scope={scope} self={session.id} l={l} />
+        )}
+        {scope.org === "iss" && scope.rights.includes("events.view") && (
+          <EventsAdmin scope={scope} l={l} />
         )}
         <Access
           key={session.id + JSON.stringify(scopes)}

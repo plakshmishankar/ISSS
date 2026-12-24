@@ -377,3 +377,9 @@ button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }
+
+.event-logo img { max-width: 9rem; max-height: 7rem; object-fit: contain; }
+.event-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1rem; }
+.event-gallery img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.event-promo canvas { display: block; width: min(100%, 36rem); height: auto; margin-block: 1rem; }
+.event-promo a { overflow-wrap: anywhere; }

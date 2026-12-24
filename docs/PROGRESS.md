@@ -70,3 +70,17 @@ Verified the confirmed permanent administrator, full active ISS/PAP assignments,
 Implemented and deployed database-controlled MFA policy (optional only in sangam-dev), administrator provisioning/reset-link requests, password-first login and self-service changes. Public signup remains disabled. Hosted authenticated provisioning, review and publishing still require the owner's signed-in app tab. Phase 07 not started.
 
 Hosted follow-up: confirmed the permanent administrator password is configured, optional MFA is active, and both full organisation assignments remain. Actual password login and fixture-based acceptance are still pending a signed-in ISSS app session.
+
+## Phase 06 revised hosted gate passed
+
+Password-first AAL1 administrator sign-in, organisation switching, non-SMTP provisioning, temporary password rotation, organisation isolation, authenticated uploads and independent review/publishing/withdrawal/archive verified on sangam-dev. Fixtures retired with audit history preserved. Optional SMTP delivery remains deferred. Proceeding with Phase 07.
+
+## Phase 07 started - local events foundation
+
+Implemented event schedule, venue, sponsors, private budget, registration toggle, preview and revision publication. Started public list/detail placements and registration/venue intake; venue enquiries cannot book or post. Themed promotional templates, QR and PNG/PDF exports, completed galleries and development integration remain open.
+
+Migration history audited against hosted schema and required data. Four complete manual applications are ready for history-only repair; the events migration remains genuinely pending. See [migration audit](MIGRATIONS.md).
+
+## Phase 07 — promotions and hosted acceptance complete
+
+Verified the repaired development ledger and deployed only the event promotions follow-up. Completed configurable headers/logos, completed-event galleries, poster/banner themes and QR-backed PNG/PDF export. Hosted preview and public routes showed the same event revision; closed registration was rejected and one synthetic venue enquiry produced neither booking nor journal. Verified QR decoding and both download signatures in Chromium. Withdrew hosted fixtures and deleted the six exact test images; retained synthetic revision, request and audit records. No Phase 08 work.
