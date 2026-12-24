@@ -34,7 +34,7 @@ export async function withDatabase(
     const a = randomUUID(),
       b = randomUUID(),
       p = randomUUID();
-    await owner.query(`create role anon; create role authenticated; create schema auth; create schema storage;
+    await owner.query(`create role anon; create role authenticated; create role service_role; create schema auth; create schema storage;
 create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
 create table storage.objects(bucket_id text,name text,owner_id text);
 alter table storage.objects enable row level security;
@@ -54,6 +54,7 @@ create function auth.jwt() returns jsonb language sql as $$ select jsonb_build_o
       "202612240002_events",
       "202612240003_event_promotions",
       "202612240004_trust",
+      "202612240005_welfare",
     ]) {
       await owner.query(
         readFileSync("supabase/migrations/" + file + ".sql", "utf8").replace(

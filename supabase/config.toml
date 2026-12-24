@@ -7,3 +7,7 @@ verify_jwt = false
 # This endpoint validates the caller through PostgREST before every operation.
 [functions.manage-users]
 verify_jwt = false
+
+# Public intake vets payloads and manually validates staff sessions.
+[functions.welfare-intake]
+verify_jwt = false

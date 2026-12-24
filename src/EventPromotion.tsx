@@ -54,16 +54,20 @@ function drawText(
 export default function EventPromotion({
   event,
   locale,
+  path,
+  preview = true,
 }: {
   event: PromotionEvent;
   locale: string;
+  path?: string;
+  preview?: boolean;
 }) {
   const [theme, setTheme] = useState<keyof typeof themes>("classic");
   const [layout, setLayout] = useState<"poster" | "banner">("poster");
   const [ready, setReady] = useState(false);
   const [error, setError] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const url = new URL(eventPath(event.slug), location.origin).href;
+  const url = new URL(path ?? eventPath(event.slug), location.origin).href;
   const banner = layout === "banner";
   const width = banner ? 1500 : 1000;
   const height = banner ? 660 : 1250;
@@ -82,7 +86,7 @@ export default function EventPromotion({
       try {
         if (event.logo) {
           const result = await client!.functions.invoke("content-media", {
-            body: { asset: event.logo, preview: true },
+            body: { asset: event.logo, preview },
           });
           if (result.error || !(result.data instanceof Blob))
             throw new Error("Logo unavailable");
@@ -173,7 +177,7 @@ export default function EventPromotion({
     return () => {
       active = false;
     };
-  }, [event, locale, theme, banner, width, height, url]);
+  }, [event, locale, theme, banner, width, height, url, preview]);
   async function save(format: "png" | "pdf") {
     const image = canvas.current;
     if (!ready || !image) return;
