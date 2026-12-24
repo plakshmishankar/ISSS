@@ -84,3 +84,7 @@ Migration history audited against hosted schema and required data. Four complete
 ## Phase 07 — promotions and hosted acceptance complete
 
 Verified the repaired development ledger and deployed only the event promotions follow-up. Completed configurable headers/logos, completed-event galleries, poster/banner themes and QR-backed PNG/PDF export. Hosted preview and public routes showed the same event revision; closed registration was rejected and one synthetic venue enquiry produced neither booking nor journal. Verified QR decoding and both download signatures in Chromium. Withdrew hosted fixtures and deleted the six exact test images; retained synthetic revision, request and audit records. No Phase 08 work.
+
+## Phase 08 â€” Trust Operational Administration complete in development
+
+Implemented the ISS membership lifecycle, profiles, printable details and paged search/export; independent committee term approval, history and optional public listing; meetings, minutes, resolutions, follow-up actions and private versioned attachments; and a permission-filtered dashboard. Fee history links posted ISS receipts without adding a ledger. Hosted acceptance exercised independent reviewer and PAP-only accounts, verified restricted downloads, and ran an ISS ledger/receipt lifecycle in a rolled-back transaction. Fixtures were retired; audit history retained. Await Phase 09 approval.

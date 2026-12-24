@@ -1,8 +1,8 @@
 # sangam-dev migration history
 
-**Current status:** The four history entries below have been repaired, and Events and Event Promotions are deployed. Supabase CLI confirmed that all eight local versions match the remote ledger through [`202612240003_event_promotions.sql`](../supabase/migrations/202612240003_event_promotions.sql). No repair or deployment from the historical runbook is pending.
+**Current status:** The four historical entries were repaired. All nine local versions match the remote ledger through [`202612240004_trust.sql`](../supabase/migrations/202612240004_trust.sql). No repair or deployment is pending.
 
-Read-only audit, 2026-12-24. Target: **sangam-dev** (`seazofttgbqqbvtkcykr`, PostgreSQL 17.12). The remote history contains only `202612230001` and `202612230002`. No history rows or database objects were changed by this audit.
+Historical read-only audit, 2026-12-24. Target: **sangam-dev** (`seazofttgbqqbvtkcykr`, PostgreSQL 17.12). At the time of this audit, the remote history contained only `202612230001` and `202612230002`. The table below describes the pre-repair state.
 
 | Version | Actual state | Evidence and action |
 |---|---|---|
@@ -44,3 +44,20 @@ supabase migration list --remote=seazofttgbqqbvtkcykr
 ```
 
 The dry run listed only the follow-up migration. The final ledger contained all eight versions; hosted acceptance confirmed the deployed events and media functionality.
+
+## Phase 08 development migration
+
+The CLI dry run listed only [202612240004_trust.sql](../supabase/migrations/202612240004_trust.sql), then applied it to sangam-dev and recorded all nine local and remote versions. No Edge Function deployment is required; the library uses authenticated Supabase Storage with RLS. Operator granted only the existing development owner the approved Phase 08 capability set in a separately audited ISS update.
+
+For the approved development target only, from this checkout:
+
+```powershell
+$ref = 'seazofttgbqqbvtkcykr'
+supabase migration list --remote=$ref
+supabase db push --remote=$ref --skip-vault --dry-run
+# Stop unless 202612240004_trust.sql is the only migration listed (or already applied).
+supabase db push --remote=$ref --skip-vault
+supabase migration list --remote=$ref
+```
+
+This migration has already been applied to sangam-dev. Do not repair or replay it.

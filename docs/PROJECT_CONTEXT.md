@@ -24,3 +24,5 @@ Development only: verified that the confirmed permanent administrator has full a
 Development now uses password-first login with optional MFA. The permanent Auth account and grants were preserved. Administrator provisioning replaces SMTP as the required acceptance path; invitation and recovery email delivery are tracked separately.
 
 The revised Phase 06 password-first acceptance passed in sangam-dev without SMTP. Optional email delivery remains deferred.
+
+Phase 08 trust administration is deployed and verified on sangam-dev only. Membership and committee records never create login accounts or confer permissions. Member receipts reference the existing ISS ledger. No Phase 09 work before explicit approval.
