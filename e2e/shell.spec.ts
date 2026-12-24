@@ -31,6 +31,17 @@ test("mobile menu and halls", async ({ page }) => {
   ).toBeLessThanOrEqual(375);
 });
 
+test("Ambai footer link navigates directly to the independent Mandapam app", async ({ page }) => {
+  await page.route('https://ambai.example.test/**', route => route.fulfill({ contentType: 'text/html', body: '<h1>Mandapam application</h1>' }));
+  await page.goto('/');
+  const link = page.locator('footer').getByRole('link', { name: 'Ambai Mandapam', exact: true });
+  await expect(link).toHaveAttribute('href', 'https://ambai.example.test/');
+  await expect(link).not.toHaveAttribute('target', '_blank');
+  await link.click();
+  await expect(page).toHaveURL('https://ambai.example.test/');
+  await expect(page.getByRole('heading', { name: 'Mandapam application' })).toBeVisible();
+});
+
 test("no guest dashboards or Ambai", async ({ page }) => {
   await page.goto("/admin/pap/dashboard");
   await expect(page.getByText("Bookings")).toHaveCount(0);
@@ -340,7 +351,7 @@ test("published translations, safe blocks and independent hall destinations", as
   await expect(page.locator("h1")).toHaveText("செய்திகள்");
   await page.goto("/ambai");
   await expect(
-    page.locator('a[href="https://ambai.example.test/"]'),
+    page.locator('a.btn[href="https://ambai.example.test/"]'),
   ).toHaveAttribute("rel", "noopener noreferrer");
   await expect(page.locator('a[href*="/admin/amb"]')).toHaveCount(0);
   await page.goto("/papanasam");

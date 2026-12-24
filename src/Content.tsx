@@ -178,14 +178,14 @@ export function Blocks({
     </div>
   );
 }
-export function SiteLinks({ l }: { l: number }) {
+export function SiteLinks({ l, ambaiUrl }: { l: number; ambaiUrl?: string }) {
   return (
     <footer>
       <div className="wrap">
         <strong>{brand}</strong>
         <nav aria-label={l ? "பக்கங்கள்" : "All pages"}>
           {pages.slice(1).map(([slug, en, ta]) => (
-            <a key={slug} href={"/" + slug}>
+            <a key={slug} href={slug === 'ambai' && ambaiUrl ? ambaiUrl : "/" + slug}>
               {l ? ta : en}
             </a>
           ))}

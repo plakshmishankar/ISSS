@@ -169,14 +169,13 @@ function App() {
 
               {path === "/mandapams" && (
                 <div className="venues">
-                  <a href={ambai ?? '/ambai'} {...(ambai ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{pages[5][1 + l]} →</a>
+                  <a href={ambai ?? '/ambai'} rel="noopener noreferrer">{pages[5][1 + l]} →</a>
                   <a href={papanasam ?? '/papanasam'} {...(papanasam ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{pages[6][1 + l]} →</a>
                 </div>
               )}
               {path === "/ambai" && ambai && (
                 <a
                   className="btn"
-                  target="_blank"
                   rel="noopener noreferrer"
                   href={ambai}
                 >
@@ -249,7 +248,7 @@ function App() {
           </div>
         </section>
       </main>
-      <SiteLinks l={l} />
+      <SiteLinks l={l} ambaiUrl={ambai} />
     </>
   );
 }

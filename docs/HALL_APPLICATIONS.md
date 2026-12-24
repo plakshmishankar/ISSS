@@ -14,7 +14,7 @@ The source copy was authorised directly by the owner; it did not involve reading
 
 ## Portal links
 
-The public Mandapams page links directly to the respective independent applications. The `/ambai` and `/papanasam` information pages also expose administration links. Links open in a separate tab with `noopener noreferrer`; no session/token parameters are appended.
+The public Mandapams page links directly to the respective independent applications. The footer's Ambai link also points directly to Mandapam. Ambai links navigate in the same tab; Papanasam opens separately. The `/ambai` and `/papanasam` information pages retain administration links. No session/token parameters are appended.
 
 `VITE_AMBAI_URL` and `VITE_PAPANASAM_URL` override the destinations. Development defaults target local ports 5173/5174; only loopback HTTP is allowed in development. Production requires explicitly configured HTTPS URLs and never falls back to localhost. Local public URL overrides are in the ignored development environment file; no Supabase values were changed.
 
