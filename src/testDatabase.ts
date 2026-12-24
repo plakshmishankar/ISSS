@@ -2,7 +2,7 @@
 import { rm } from "node:fs/promises";
 
 import { randomUUID } from "node:crypto";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -13,14 +13,21 @@ export async function withDatabase(
     a: string;
     b: string;
     p: string;
+    db: EmbeddedPostgres;
+    databaseDir: string;
+    connection: { password: string; port: number };
   }) => Promise<void>,
 ) {
   const databaseDir = mkdtempSync(join(tmpdir(), "isss-test-"));
+  const connection = {
+    password: randomUUID(),
+    port: 50000 + Math.floor(Math.random() * 10000),
+  };
   const db = new EmbeddedPostgres({
     databaseDir,
-    password: randomUUID(),
+    password: connection.password,
     authMethod: "scram-sha-256",
-    port: 50000 + Math.floor(Math.random() * 10000),
+    port: connection.port,
     postgresFlags: ["-h", "127.0.0.1"],
     persistent: true,
     onLog: () => {},
@@ -44,24 +51,11 @@ create table auth.users(id uuid primary key,email text,email_confirmed_at timest
 insert into auth.users(id,email) values ('${a}','a@example.test'),('${b}','b@example.test'),('${p}','p@example.test');
 create function auth.uid() returns uuid language sql as $$ select current_setting('mock.uid')::uuid $$;
 create function auth.jwt() returns jsonb language sql as $$ select jsonb_build_object('aal',current_setting('mock.aal')) $$;`);
-    for (const file of [
-      "202612230001_identity",
-      "202612230002_finance",
-      "202612230003_hall",
-      "202612230004_cash",
-      "202612230005_content",
-      "202612240001_password_auth",
-      "202612240002_events",
-      "202612240003_event_promotions",
-      "202612240004_trust",
-      "202612240005_welfare",
-      "202612240006_welfare_beneficiary",
-      "202612240007_trust_finance",
-      "202612240008_hall_transfer_guard",
-      "202612240009_pap_opening_balances",
-    ]) {
+    for (const file of readdirSync("supabase/migrations")
+      .filter((name) => name.endsWith(".sql"))
+      .sort()) {
       await owner.query(
-        readFileSync("supabase/migrations/" + file + ".sql", "utf8").replace(
+        readFileSync("supabase/migrations/" + file, "utf8").replace(
           /^\uFEFF/,
           "",
         ),
@@ -77,7 +71,7 @@ insert into isss.fiscal_periods(org,period,starts,ends) select code,'FY','2026-0
       await c.query(
         `set role authenticated;set mock.uid='${c === checker ? b : a}';set mock.aal='aal2'`,
       );
-    await run({ clients, a, b, p });
+    await run({ clients, a, b, p, db, databaseDir, connection });
   } finally {
     await Promise.allSettled(clients.map((c) => c.end()));
 

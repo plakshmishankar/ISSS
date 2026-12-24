@@ -11,7 +11,7 @@ function escapeHtml(text: string) {
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
 }
-export async function onRequest({ request, env, next }: Context) {
+async function render({ request, env, next }: Context) {
   const url = new URL(request.url);
   const slug = url.pathname.replace(/^\/|\/$/g, "") || "home";
   const lang = url.searchParams.get("lang") === "ta" ? "ta" : "en";
@@ -67,4 +67,24 @@ export async function onRequest({ request, env, next }: Context) {
   } catch {
     return response;
   }
+}
+
+export async function onRequest(context: Context) {
+  const response = await render(context);
+  const headers = new Headers(response.headers);
+  headers.set("X-Content-Type-Options", "nosniff");
+  headers.set("X-Frame-Options", "DENY");
+  headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  headers.set(
+    "Content-Security-Policy",
+    "frame-ancestors 'none'; base-uri 'self'; object-src 'none'",
+  );
+  if (headers.get("content-type")?.includes("text/html"))
+    headers.set("Cache-Control", "no-store");
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
 }

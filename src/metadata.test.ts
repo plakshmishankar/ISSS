@@ -30,6 +30,8 @@ it("builds escaped Tamil sharing metadata from the anonymous projection only", a
     expect(html).toContain('lang="ta"');
     expect(html).not.toContain("ignored");
     expect(result.headers.get("cache-control")).toBe("no-store");
+    expect(result.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(result.headers.get("x-frame-options")).toBe("DENY");
     expect(String(fetchPage.mock.calls[0][0])).toContain(
       "isss_page?page_slug=about&lang=ta",
     );

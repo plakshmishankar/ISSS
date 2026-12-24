@@ -58,6 +58,18 @@ test("event revisions publish without exposing budgets or creating bookings", as
       await submit(next, "registration");
       await submit(next, "registration");
       expect(await count("event_requests")).toBe("2");
+      await owner.query(
+        "insert into isss.event_requests(revision,kind,name,email) select $1,'registration','Synthetic load','load'||n||'@example.test' from generate_series(1,199) n",
+        [next],
+      );
+      await expect(
+        visitor.query(
+          "select public.isss_event_request($1,'registration','Extra','extra@example.test')",
+          [next],
+        ),
+      ).rejects.toThrow(/temporarily busy/);
+      // An existing receipt of intake remains idempotent even at the quota.
+      await submit(next, "registration");
       await write("withdraw", { id: next });
       expect(await visible()).toEqual([]);
       const asset = "11111111-2222-4333-8444-555555555555.png";

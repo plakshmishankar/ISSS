@@ -11,4 +11,6 @@ test-results/
 supabase/.temp/
 supabase/.branches/
 *.dump
+backups/
+*.enc
 *.log

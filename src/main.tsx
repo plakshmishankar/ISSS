@@ -1,5 +1,5 @@
 ﻿import { createRoot } from "react-dom/client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, lazy, Suspense } from "react";
 import {
   Flower2,
   ArrowRight,
@@ -15,10 +15,16 @@ import {
 import { brand, sections, externalLink } from "./config";
 import { pages, Blocks, SiteLinks, usePublishedPage } from "./Content";
 import Landscape from "./Landscape";
-import Admin from "./Admin";
-import { PublicEvents } from "./Events";
-import { PublicCommittee } from "./Trust";
-import { PublicProgrammes } from "./Welfare";
+const Admin = lazy(() => import("./Admin"));
+const PublicEvents = lazy(() =>
+  import("./Events").then((m) => ({ default: m.PublicEvents })),
+);
+const PublicCommittee = lazy(() =>
+  import("./Trust").then((m) => ({ default: m.PublicCommittee })),
+);
+const PublicProgrammes = lazy(() =>
+  import("./Welfare").then((m) => ({ default: m.PublicProgrammes })),
+);
 import "./style.css";
 const icons = [GraduationCap, HeartHandshake, CalendarDays, Landmark];
 const ambai = externalLink(import.meta.env.VITE_AMBAI_URL);
@@ -52,7 +58,17 @@ function App() {
   const published = usePublishedPage(path, l);
   const fallback = pages.find((row) => "/" + row[0] === path);
   if (path === "/admin" || path.startsWith("/admin/"))
-    return <Admin l={l} language={language} path={path} />;
+    return (
+      <Suspense
+        fallback={
+          <main className="wrap" role="status">
+            {l ? "ஏற்றுகிறது…" : "Loading…"}
+          </main>
+        }
+      >
+        <Admin l={l} language={language} path={path} />
+      </Suspense>
+    );
   const section = sections.find((s) => "/" + s[0] === path);
   const about = path === "/about";
   const nav = [
@@ -223,4 +239,14 @@ function App() {
     </>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+createRoot(document.getElementById("root")!).render(
+  <Suspense
+    fallback={
+      <main className="wrap" role="status">
+        Loading / ஏற்றுகிறது…
+      </main>
+    }
+  >
+    <App />
+  </Suspense>,
+);

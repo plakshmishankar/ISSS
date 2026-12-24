@@ -2,12 +2,19 @@
 import type { Org } from "./config";
 const modules = {
   iss: [
-    ["Events", "நிகழ்வுகள்"],
+    ["events", "Events", "நிகழ்வுகள்", "events"],
+    ["members", "Membership", "உறுப்பினர்கள்", "trust-operations"],
+    ["committee", "Committees", "குழுக்கள்", "trust-operations"],
+    ["meetings", "Meetings", "கூட்டங்கள்", "trust-operations"],
+    ["documents", "Documents", "ஆவணங்கள்", "trust-operations"],
+    ["programmes", "Welfare programmes", "நலத் திட்டங்கள்", "welfare-operations"],
+    ["content", "Website content", "உள்ளடக்கம்", "publisher"],
+    ["finance", "Finance reports", "நிதி அறிக்கைகள்", "trust-finance"],
   ],
   pap: [
-    ["Calendar", "நாட்காட்டி"],
-    ["Bookings", "முன்பதிவுகள்"],
-    ["Customers", "வாடிக்கையாளர்கள்"],
+    ["calendar", "Calendar", "நாட்காட்டி", "hall"],
+    ["bookings", "Bookings", "முன்பதிவுகள்", "hall"],
+    ["customers", "Customers", "வாடிக்கையாளர்கள்", "hall"],
   ],
 };
 export function Search({
@@ -74,10 +81,14 @@ export function Directory({
   const [query, setQuery] = useState("");
   const [asc, setAsc] = useState(true);
   const rows = modules[org]
-    .filter((row) => rights.includes(row[0].toLowerCase() + ".view"))
-    .map((row) => row[l])
-    .filter((name) => name.toLowerCase().includes(query.trim().toLowerCase()))
-    .sort((a, b) => a.localeCompare(b, l ? "ta" : "en") * (asc ? 1 : -1));
+    .filter((row) => rights.includes(row[0] + ".view"))
+    .filter((row) =>
+      row[l + 1].toLowerCase().includes(query.trim().toLowerCase()),
+    )
+    .sort(
+      (a, b) =>
+        a[l + 1].localeCompare(b[l + 1], l ? "ta" : "en") * (asc ? 1 : -1),
+    );
   return (
     <section id="modules">
       <Search
@@ -94,10 +105,12 @@ export function Directory({
         ]}
         empty={l ? "முடிவுகள் இல்லை" : "No matching modules"}
       >
-        {rows.map((name) => (
-          <tr key={name}>
-            <td>{name}</td>
-            <td>{l ? "திட்டமிடப்பட்டது" : "Planned"}</td>
+        {rows.map((row) => (
+          <tr key={row[0]}>
+            <td>
+              <a href={"#" + row[3]}>{row[l + 1]}</a>
+            </td>
+            <td>{l ? "கிடைக்கிறது" : "Available"}</td>
           </tr>
         ))}
       </Table>
