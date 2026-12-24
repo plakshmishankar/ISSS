@@ -12,6 +12,7 @@ import Access from "./Access";
 import Publisher from "./Publisher";
 import { EventsAdmin } from "./Events";
 import Trust from "./Trust";
+import { WelfareAdmin } from "./Welfare";
 import Cashbook from "./Cashbook";
 import Hall from "./Hall";
 import { Directory } from "./Directory";
@@ -454,6 +455,12 @@ export default function Admin({
               <a href="#events">{l ? "நிகழ்வுகள்" : "Events"}</a>
             )}
             {scope.org === "iss" &&
+              scope.rights.includes("programmes.view") && (
+                <a href="#welfare-operations">
+                  {l ? "நலத் திட்டங்கள்" : "Welfare programmes"}
+                </a>
+              )}
+            {scope.org === "iss" &&
               scope.rights.some((right) =>
                 /^(members|committee|meetings|documents)\.view$/.test(right),
               ) && (
@@ -513,6 +520,13 @@ export default function Admin({
         )}
         {scope.org === "iss" && scope.rights.includes("events.view") && (
           <EventsAdmin scope={scope} l={l} />
+        )}
+        {scope.org === "iss" && scope.rights.includes("programmes.view") && (
+          <WelfareAdmin
+            key={"welfare:" + session.id + scope.rights.join()}
+            scope={scope}
+            l={l}
+          />
         )}
         {scope.org === "iss" &&
           scope.rights.some((right) =>

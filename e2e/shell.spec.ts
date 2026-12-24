@@ -597,3 +597,98 @@ test("trust membership profile is scoped, printable and usable in Tamil on mobil
     ),
   ).toBe(true);
 });
+
+test("public programme intake submits consent and responses without an admin account", async ({
+  page,
+  baseURL,
+}) => {
+  let open = true;
+  const programme = {
+    id: "e068de36-d9a4-4d3a-8b2a-aa1266aaa128",
+    slug: "education-fixture",
+    title: "Education fixture",
+    category: "Scholarship",
+    header: "Trust education",
+    description: "Development fixture",
+    eligibility: "Human review",
+    instructions: "Submit evidence",
+    opens: "2020-01-01T10:00:00Z",
+    deadline: "2099-01-01T12:00:00Z",
+    status: "open",
+    version: 2,
+    consent: "I consent to programme processing",
+    fields: [
+      { id: "statement", label: "Statement", type: "text", required: true },
+      {
+        id: "certificate",
+        label: "Certificate",
+        type: "file",
+        required: false,
+      },
+    ],
+  };
+  await page.route("**/rpc/isss_welfare_public", (route) =>
+    route.fulfill({
+      json: [
+        { ...programme, accepting: open, status: open ? "open" : "closed" },
+      ],
+    }),
+  );
+  await page.route("**/functions/v1/welfare-intake", (route) => {
+    expect(route.request().headers()["content-type"]).toContain(
+      "multipart/form-data",
+    );
+    const payload = route.request().postData()!;
+    expect(payload).toContain('name="consent"');
+    expect(payload).toContain('name="file:certificate"');
+    expect(payload).toContain("Fixture answer");
+    return route.fulfill({ status: 201, json: { ok: true, reference: 17 } });
+  });
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.goto("/programmes/education-fixture");
+  await page.getByLabel("Applicant name").fill("Synthetic student");
+  await page.getByLabel("Email", { exact: true }).fill("student@example.test");
+  await page.getByLabel("Statement").fill("Fixture answer");
+  await page.getByLabel("Certificate").setInputFiles({
+    name: "fixture.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("%PDF-1.7 fixture"),
+  });
+  await page.getByLabel("I consent to programme processing").check();
+  await page.getByRole("button", { name: "Submit application" }).click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Application reference:" }),
+  ).toContainText("W-17");
+  await page.getByRole("button", { name: "Download programme poster" }).click();
+  await expect(
+    page.getByRole("button", { name: "PNG", exact: true }),
+  ).toBeEnabled();
+  const pixels = await page
+    .locator("canvas")
+    .evaluate((element: HTMLCanvasElement) =>
+      Array.from(
+        element
+          .getContext("2d")!
+          .getImageData(element.width - 300, element.height - 300, 220, 220)
+          .data,
+      ),
+    );
+  expect(jsQR(Uint8ClampedArray.from(pixels), 220, 220)?.data).toBe(
+    baseURL + "/programmes/education-fixture",
+  );
+  await page.getByRole("button", { name: "Download programme poster" }).click();
+  expect(
+    await page
+      .locator("main")
+      .evaluate((node) => node.scrollWidth <= node.clientWidth + 1),
+  ).toBe(true);
+  await page.getByRole("button", { name: "தமிழ்" }).click();
+  await expect(
+    page.getByRole("button", { name: "விண்ணப்பத்தைச் சமர்ப்பி" }),
+  ).toBeVisible();
+  open = false;
+  await page.reload();
+  await expect(
+    page.getByRole("button", { name: "விண்ணப்பத்தைச் சமர்ப்பி" }),
+  ).toHaveCount(0);
+});

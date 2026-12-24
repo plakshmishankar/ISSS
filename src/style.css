@@ -398,3 +398,8 @@ button:disabled {
   body.trust-printing .trust-profile { position:absolute; inset:0 auto auto 0; width:100%; }
   body.trust-printing .trust-profile :is(button,input,form) { display:none; }
 }
+
+.welfare-card { padding:1rem; margin-block:1rem; border:1px solid #d5dad6; border-radius:.5rem; }
+.welfare-card :is(p,dd) { white-space:pre-wrap; overflow-wrap:anywhere; }
+.welfare-fields, .welfare-consent { grid-column:1/-1; min-inline-size:0; }
+.welfare-fields fieldset { display:flex; flex-wrap:wrap; gap:.75rem; min-inline-size:0; }

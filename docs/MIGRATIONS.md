@@ -1,6 +1,6 @@
 # sangam-dev migration history
 
-**Current status:** The four historical entries were repaired. All nine local versions match the remote ledger through [`202612240004_trust.sql`](../supabase/migrations/202612240004_trust.sql). No repair or deployment is pending.
+**Current status:** The four historical entries were repaired. All eleven local versions match the remote ledger through [`202612240006_welfare_beneficiary.sql`](../supabase/migrations/202612240006_welfare_beneficiary.sql). No repair or deployment is pending.
 
 Historical read-only audit, 2026-12-24. Target: **sangam-dev** (`seazofttgbqqbvtkcykr`, PostgreSQL 17.12). At the time of this audit, the remote history contained only `202612230001` and `202612230002`. The table below describes the pre-repair state.
 
@@ -61,3 +61,18 @@ supabase migration list --remote=$ref
 ```
 
 This migration has already been applied to sangam-dev. Do not repair or replay it.
+
+## Phase 09 — Welfare and education (deployed)
+
+The [welfare migration](../supabase/migrations/202612240005_welfare.sql), [beneficiary history migration](../supabase/migrations/202612240006_welfare_beneficiary.sql), and [welfare-intake Edge Function](../supabase/functions/welfare-intake/index.ts) are deployed solely to sangam-dev. CLI dry runs showed the expected single migration each time; the final list aligns all eleven versions. No migration repair and no additional secrets were needed. Public requests bypass the gateway JWT setting by design; the endpoint rate limits, validates uploads, calls a service-only RPC, and separately authenticates manual staff requests.
+
+Exact PowerShell commands for the approved development target (already executed; verify the target and expected pending files first):
+
+```powershell
+$ref = 'seazofttgbqqbvtkcykr'
+supabase migration list --remote=$ref
+supabase db push --remote=$ref --skip-vault --dry-run
+supabase db push --remote=$ref --skip-vault
+supabase functions deploy welfare-intake --remote=$ref --use-api --no-verify-jwt
+supabase migration list --remote=$ref
+```

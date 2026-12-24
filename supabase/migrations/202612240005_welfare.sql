@@ -241,9 +241,9 @@ begin
  or jsonb_typeof(files) is distinct from 'object' or (select count(*) from jsonb_object_keys(files))>3
  then raise exception 'Invalid application responses'; end if;
  if exists(select from jsonb_object_keys(answers) k
-   where not exists(select from jsonb_array_elements(fields) f where f->>'id'=k and f->>'type'<>'file')) or
+   where not exists(select from jsonb_array_elements(fields) definition where definition->>'id'=k and definition->>'type'<>'file')) or
  exists(select from jsonb_object_keys(files) k
-   where not exists(select from jsonb_array_elements(fields) f where f->>'id'=k and f->>'type'='file'))
+   where not exists(select from jsonb_array_elements(fields) definition where definition->>'id'=k and definition->>'type'='file'))
  then raise exception 'Unexpected application field'; end if;
  for f in select * from jsonb_array_elements(fields) loop
    label:=f->>'id'; kind:=f->>'type'; low:=f->>'min'; high:=f->>'max';
@@ -253,7 +253,7 @@ begin
      continue;
    end if;
    scalar:=value#>>'{}';
-   if case kind
+   if (case kind
     when 'text' then jsonb_typeof(value)<>'string' or length(btrim(scalar)) not between
         coalesce(low::numeric,1) and coalesce(high::numeric,2000)
     when 'number' then jsonb_typeof(value)<>'number' or (low is not null and scalar::numeric<low::numeric)
@@ -261,12 +261,12 @@ begin
     when 'date' then jsonb_typeof(value)<>'string' or scalar !~ '^\d{4}-\d{2}-\d{2}$' or
         (low is not null and scalar::date<low::date) or (high is not null and scalar::date>high::date)
         or scalar::date is null
-    when 'select' then not (f->'options' @> jsonb_build_array(value))
-    when 'multiple' then jsonb_typeof(value)<>'array' or not (value <@ f->'options')
+    when 'select' then not ((f->'options') @> jsonb_build_array(value))
+    when 'multiple' then jsonb_typeof(value)<>'array' or not (value <@ (f->'options'))
         or value='[]'::jsonb or (select count(distinct x)<>count(*) from jsonb_array_elements(value) x)
     when 'consent' then value<>'true'::jsonb
     when 'file' then jsonb_typeof(value)<>'string' or scalar !~ '^[0-9a-f-]{36}[.](pdf|jpg|png)$'
-    else true end then raise exception 'Invalid application field: %',label; end if;
+    else true end) then raise exception 'Invalid application field: %',label; end if;
  end loop;
 end $$;
 

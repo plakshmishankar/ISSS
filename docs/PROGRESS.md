@@ -88,3 +88,7 @@ Verified the repaired development ledger and deployed only the event promotions 
 ## Phase 08 — Trust Operational Administration complete in development
 
 Implemented the ISS membership lifecycle, profiles, printable details and paged search/export; independent committee term approval, history and optional public listing; meetings, minutes, resolutions, follow-up actions and private versioned attachments; and a permission-filtered dashboard. Fee history links posted ISS receipts without adding a ledger. Hosted acceptance exercised independent reviewer and PAP-only accounts, verified restricted downloads, and ran an ISS ledger/receipt lifecycle in a rolled-back transaction. Fixtures were retired; audit history retained. Await Phase 09 approval.
+
+## Phase 09 — Welfare and Educational Initiatives
+
+Implemented configurable programmes and versioned forms, branded public pages and QR promotion exports, public/staff intake, scoped casework, team-based independent decisions, private evidence, beneficiary profiles, privacy-preserving reports and ledger-linked disbursement requests. Hosted acceptance passed in sangam-dev. Verified retention and finance in a rollback transaction without posting or affecting PAP; archived synthetic programme, retired its two test accounts and removed its test uploads while retaining audit. Do not start Phase 10 without approval.

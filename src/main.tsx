@@ -18,6 +18,7 @@ import Landscape from "./Landscape";
 import Admin from "./Admin";
 import { PublicEvents } from "./Events";
 import { PublicCommittee } from "./Trust";
+import { PublicProgrammes } from "./Welfare";
 import "./style.css";
 const icons = [GraduationCap, HeartHandshake, CalendarDays, Landmark];
 const ambai = externalLink(import.meta.env.VITE_AMBAI_URL);
@@ -184,6 +185,18 @@ function App() {
           </div>
         )}
         {about && <PublicCommittee l={l} />}
+        {(path === "/education" || path === "/welfare") && (
+          <section className="wrap">
+            <a className="btn" href="/programmes">
+              {l
+                ? "நலன் மற்றும் கல்வித் திட்டங்கள்"
+                : "View welfare and education programmes"}
+            </a>
+          </section>
+        )}
+        {/^\/programmes(?:\/[a-z][a-z0-9-]{0,59})?$/.test(path) && (
+          <PublicProgrammes l={l} slug={path.split("/")[2]} />
+        )}
         {published && (
           <section className="wrap">
             <Blocks blocks={published.blocks} />

@@ -2,7 +2,6 @@
 import type { Org } from "./config";
 const modules = {
   iss: [
-    ["Programmes", "திட்டங்கள்"],
     ["Events", "நிகழ்வுகள்"],
   ],
   pap: [
