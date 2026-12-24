@@ -100,3 +100,13 @@ Configured the local Git origin for the ISSS GitHub repository. Verified the fet
 ## Phase 10 — Trust Finance and Consolidated Reporting
 
 Implemented the shared bilingual finance workspace, configurable chart/periods, opening balances, independent approval/payment evidence, scoped receipts/vouchers and reconciliation, paired transfers/reversals, budgets and consolidated exports. Hosted synthetic acceptance proved rollback of both transfer legs on destination failure, elimination of internal pairs, accurate budget variance, reuse of membership receipts, welfare voucher and reconciliation, and PAP opening/reversal. All synthetic finance records rolled back. Phase 11 awaits approval.
+
+## Phase 11 - local assurance delivered; production gate open
+
+Completed requirements traceability in [release readiness](PHASE11_READINESS.md), event-intake quota/index (local only), navigation correction, bundle splitting, security headers, production build guard, migration/secret checks, guarded deployment and CI. Added encrypted backup/offline extraction and [recovery procedures](RECOVERY.md). Actually restored a synthetic native PostgreSQL cluster in a separate temporary directory, recovered file bytes and retested financial/access controls. Full database/unit regression passed 21/21; final browser/tooling evidence is in [build log](BUILD_LOG.md). Read-only live checks confirmed signup disabled and anonymous user-management denial; runtime audit reported zero vulnerabilities.
+
+Production acceptance remains open for documented functional gaps, obsolete-key revocation evidence, the undeployed fifteenth migration, disposable Supabase logical/Auth/Storage recovery, operational backup scheduling and owner UAT. No production deployment, real payment, Git push, original Ambai access or restore over protected environments.
+
+## Phase 12 - proposal-only planning started at owner request
+
+Owner requested finishing Phase 11 and moving forward. Prepared the [Ambai assessment proposal](PHASE12_AMBAI_ASSESSMENT.md), preserving release blockers. No authorised sanitised snapshot supplied; legacy-specific assessment cannot proceed. No original-system access is authorised by this planning step.

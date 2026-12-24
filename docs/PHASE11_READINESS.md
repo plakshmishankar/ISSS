@@ -40,7 +40,7 @@ See [build log](BUILD_LOG.md) for executed commands/results and [recovery runboo
 Release requires all of:
 
 1. Owner disposition of the functional gaps above and approved business/branding/Tamil content.
-2. Reviewed development migration deployment and verification; remote ledger currently has the historical fourteen-version baseline, not the new fifteenth migration.
+2. Reviewed development migration deployment and verification; the last recorded hosted ledger has fourteen versions. The remote ledger was not freshly inspected in Phase 11 and the new fifteenth migration was not deployed.
 3. Verified secret rotation inventory, production MFA/recovery policy, service configuration and environment separation.
 4. Disposable Supabase logical/Auth/Storage restore, approved RPO/RTO, protected backup destination, key recovery and actual scheduler/alerting evidence.
 5. Real-user UAT sign-off by trust administrator, PAP manager, treasurer, welfare coordinator and independent reviewer, including representative phone/tablet/desktop use.

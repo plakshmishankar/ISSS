@@ -41,6 +41,21 @@ try {
     );
     if (![401, 403].includes(response.status)) process.exitCode = 1;
   }
+  for (const [name, expected] of [
+    ["content-media", 404],
+    ["welfare-intake", 413],
+  ]) {
+    const response = await globalThis.fetch(url + "/functions/v1/" + name, {
+      method: "POST",
+      headers,
+      body: "{}",
+      signal: globalThis.AbortSignal.timeout(10000),
+    });
+    process.stdout.write(
+      `Invalid ${name} input rejected: ${response.status === expected} (${response.status})\n`,
+    );
+    if (response.status !== expected) process.exitCode = 1;
+  }
 } catch {
   process.stderr.write(
     "Read-only development checks could not complete; no private credentials or responses logged.\n",

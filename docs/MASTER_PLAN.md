@@ -150,3 +150,7 @@ Depends on: 11 plus explicit separate authorisation.
 Deliverable: Proposal only.
 
 Acceptance: Review mapping and rollback evidence; original systems unchanged. Execution requires distinct approval.
+
+## Current gate status after Phase 11 review
+
+Phase 11 local assurance and isolated recovery rehearsal are delivered; production acceptance remains open per [readiness review](PHASE11_READINESS.md). Owner subsequently directed proposal-only Phase 12 planning: [assessment proposal](PHASE12_AMBAI_ASSESSMENT.md). No authorised sanitised snapshot exists; no original-system inspection or execution is authorised. Advancing planning does not certify unresolved release gates.

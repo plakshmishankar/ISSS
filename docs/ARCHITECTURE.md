@@ -100,3 +100,7 @@ A programme coordinator can queue a disbursement through the existing ISS financ
 Payment execution records a reference, requires private evidence for welfare awards, and atomically posts through the existing finance function. It does not pay or contact a bank. Voucher numbering is organisation/year scoped. Existing membership receipts are linked, not recreated. Budgets support one approved annual ceiling and programme/event allocations, approved-but-unposted commitments, actuals, available balance and actual variance. Exceptions require a permitted budget and an independent reviewer reason.
 
 Each internal transfer has two scoped checker decisions and two separately numbered journals posted in one transaction. Reversals post a linked compensating pair. Consolidated reports require both organisations' explicit grants, exclude transfer legs from income/expenditure, and identify pairs or a filter that includes only one leg. Trial balance and scoped cash/bank views retain ledger legs. Reports support CSV, Excel SpreadsheetML, PDF and print. No AMB ledger or financial connection exists.
+
+## Phase 11 - operational assurance
+
+Added lazy feature loading, baseline hosted response headers, an explicit separate-production build guard, automatic migration discovery in native tests, encrypted backup/offline extraction and guarded development deployment. See [readiness](PHASE11_READINESS.md) for implemented-versus-proposed gaps and [recovery](RECOVERY.md) for the actual restore boundary. No remote database or production deployment in this phase.

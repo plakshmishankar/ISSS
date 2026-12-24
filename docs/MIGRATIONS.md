@@ -93,3 +93,7 @@ supabase migration list --remote=$ref
 ```
 
 All Phase 10 migrations are already recorded; do not replay them. No production deployment was performed.
+
+## Phase 11 - local follow-up, not deployed
+
+[202612240010_event_intake_limit.sql](../supabase/migrations/202612240010_event_intake_limit.sql) adds a serialised anonymous event-intake quota/index. Fresh native replay and behavioural quota tests passed. The earlier fourteen-version status is the last recorded hosted verification, not a Phase 11 remote-ledger check. The new fifteenth migration has not been deployed. Use the reviewed [development script](../deploy-supabase-dev.ps1) after deployment approval; default mode only verifies/dry-runs. Never repair an unapplied migration as applied.
