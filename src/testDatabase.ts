@@ -56,6 +56,7 @@ create function auth.jwt() returns jsonb language sql as $$ select jsonb_build_o
       "202612240004_trust",
       "202612240005_welfare",
       "202612240006_welfare_beneficiary",
+      "202612240007_trust_finance",
     ]) {
       await owner.query(
         readFileSync("supabase/migrations/" + file + ".sql", "utf8").replace(

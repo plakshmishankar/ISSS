@@ -92,3 +92,7 @@ Implemented the ISS membership lifecycle, profiles, printable details and paged 
 ## Phase 09 — Welfare and Educational Initiatives
 
 Implemented configurable programmes and versioned forms, branded public pages and QR promotion exports, public/staff intake, scoped casework, team-based independent decisions, private evidence, beneficiary profiles, privacy-preserving reports and ledger-linked disbursement requests. Hosted acceptance passed in sangam-dev. Verified retention and finance in a rollback transaction without posting or affecting PAP; archived synthetic programme, retired its two test accounts and removed its test uploads while retaining audit. Do not start Phase 10 without approval.
+
+## Git remote setup
+
+Configured the local Git origin for the ISSS GitHub repository. Verified the fetch and push URLs and confirmed that the local environment file is ignored and only example environment files are tracked. No commit, fetch, or push was performed.

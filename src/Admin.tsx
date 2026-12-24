@@ -13,6 +13,7 @@ import Publisher from "./Publisher";
 import { EventsAdmin } from "./Events";
 import Trust from "./Trust";
 import { WelfareAdmin } from "./Welfare";
+import FinanceWorkspace from "./FinanceWorkspace";
 import Cashbook from "./Cashbook";
 import Hall from "./Hall";
 import { Directory } from "./Directory";
@@ -447,6 +448,11 @@ export default function Admin({
             {scope.org === "pap" && scope.rights.includes("finance.view") && (
               <a href="#finance">{l ? "நிதி" : "Finance"}</a>
             )}
+            {scope.rights.includes("finance.view") && (
+              <a href="#trust-finance">
+                {l ? "நிதி அறிக்கைகள்" : "Finance reports"}
+              </a>
+            )}
             {scope.org === "iss" && scope.rights.includes("content.view") && (
               <a href="#publisher">{l ? "உள்ளடக்கம்" : "Website content"}</a>
             )}
@@ -513,6 +519,15 @@ export default function Admin({
             scope={scope}
             l={l}
             self={session.id}
+          />
+        )}
+        {scope.rights.includes("finance.view") && (
+          <FinanceWorkspace
+            key={"ledger:" + session.id + scope.org + scope.rights.join()}
+            scope={scope}
+            scopes={scopes}
+            self={session.id}
+            l={l}
           />
         )}
         {scope.org === "iss" && scope.rights.includes("content.view") && (

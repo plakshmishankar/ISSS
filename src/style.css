@@ -403,3 +403,10 @@ button:disabled {
 .welfare-card :is(p,dd) { white-space:pre-wrap; overflow-wrap:anywhere; }
 .welfare-fields, .welfare-consent { grid-column:1/-1; min-inline-size:0; }
 .welfare-fields fieldset { display:flex; flex-wrap:wrap; gap:.75rem; min-inline-size:0; }
+
+@media print {
+  body.finance-printing * { visibility: hidden; }
+  body.finance-printing .finance-print-sheet, body.finance-printing .finance-print-sheet * { visibility: visible; }
+  body.finance-printing .finance-print-sheet { position: absolute; inset: 0 auto auto 0; width: 100%; }
+  body.finance-printing .finance-print-sheet button { display: none; }
+}

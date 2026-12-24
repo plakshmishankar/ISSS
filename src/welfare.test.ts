@@ -269,7 +269,18 @@ test("welfare intake, independent decisions, and private finance and evidence ar
         "select public.isss_decide('iss',$1,true,'Independent test')",
         [oneId],
       );
-      await coordinator.query("select public.isss_post('iss',$1)", [oneId]);
+      await expect(
+        coordinator.query("select public.isss_post('iss',$1)", [oneId]),
+      ).rejects.toThrow(/evidence required/);
+      const evidence = randomUUID() + ".pdf";
+      await owner.query(
+        "insert into storage.objects values ('isss-finance-evidence',$1,$2)",
+        [evidence, a],
+      );
+      await coordinator.query(
+        "select public.isss_finance_execute('iss',$1,'Fixture payment reference',$2)",
+        [oneId, evidence],
+      );
       await action(oneId, "provided", { note: "Delivered" });
       await advance("completed");
       expect((await publicRows())[0].beneficiaries).toBeNull();
