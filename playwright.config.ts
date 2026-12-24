@@ -10,6 +10,7 @@ export default defineConfig({
       VITE_SUPABASE_URL: "http://127.0.0.1:54321",
       VITE_SUPABASE_PUBLISHABLE_KEY: "synthetic",
       VITE_AMBAI_URL: "https://ambai.example.test/",
+      VITE_PAPANASAM_URL: "https://papanasam.example.test/",
     },
     url: baseURL,
   },

@@ -24,7 +24,8 @@ test("mobile menu and halls", async ({ page }) => {
   await page.locator("header nav").getByText("Mandapams").click();
   await page.waitForURL("**/mandapams");
   await expect(page.locator("h1")).toHaveText("Mandapams");
-  await expect(page.locator('a[href^="https"]')).toHaveCount(0);
+  await expect(page.locator('.venues a[href="https://ambai.example.test/"]')).toBeVisible();
+  await expect(page.locator('.venues a[href="https://papanasam.example.test/"]')).toBeVisible();
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(375);
@@ -343,7 +344,8 @@ test("published translations, safe blocks and independent hall destinations", as
   ).toHaveAttribute("rel", "noopener noreferrer");
   await expect(page.locator('a[href*="/admin/amb"]')).toHaveCount(0);
   await page.goto("/papanasam");
-  await expect(page.locator('a[href="/admin/pap/dashboard"]')).toBeVisible();
+  await expect(page.locator('a[href="https://papanasam.example.test/"]')).toHaveAttribute('rel', 'noopener noreferrer');
+  await expect(page.locator('a[href="/admin/pap/dashboard"]')).toHaveCount(0);
 });
 test("editor reorders blocks and previews without publishing", async ({
   page,

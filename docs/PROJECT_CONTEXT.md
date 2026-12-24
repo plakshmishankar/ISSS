@@ -30,3 +30,5 @@ Phase 08 trust administration is deployed and verified on sangam-dev only. Membe
 Phase 09 is deployed and verified in sangam-dev using synthetic fixtures. Public intake does not create login accounts. Programme assignments apply on every case and document access. Before any production pilot, the trust must approve programme-specific consent wording, retention periods, and staff responsibility for information requests and expired records.
 
 Phase 10 reuses the existing ISS/PAP accounting system. Confirm chart labels, year boundaries, opening balances, evidence retention and budget exceptions before operational use. The development proof used only rolled-back synthetic accounting; no bank/payment integration or automatic consolidation grants.
+
+Owner-approved architecture change: Papanasam is now an independent copy of Mandapam, linked alongside the original Ambai app from ISSS. See [hall applications](HALL_APPLICATIONS.md). Original Mandapam remains unchanged; no credentials/data copied. New Papanasam Supabase backend is still required. Existing ISSS PAP records remain preserved; no automatic cross-app consolidation.

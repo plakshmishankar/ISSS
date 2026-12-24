@@ -52,3 +52,7 @@ Paste one prompt at a time into Codex in the NEW repository. These intentionally
 
 ## Close a phase
 > Verify all acceptance gates for the active phase against actual code/tests. List unmet criteria and exact results; mark ACCEPTANCE PASSED only if all required gates pass. Update PROGRESS and SESSION_CONTEXT; await my approval before next phase or deployment.
+
+## Owner change request - independent Papanasam copy
+
+Owner authorised copying Mandapam source into independent Papanasam with its own name and linking both standalone apps from ISSS. Preserve the original checkout/service and never copy environment files, linked targets or data. See [hall app setup and boundaries](HALL_APPLICATIONS.md). This is a source-copy/linking task, not Ambai database transition/cutover approval.

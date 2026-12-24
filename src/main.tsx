@@ -12,7 +12,7 @@ import {
   LockKeyhole,
   Languages,
 } from "lucide-react";
-import { brand, sections, externalLink } from "./config";
+import { brand, sections, hallLink } from "./config";
 import { pages, Blocks, SiteLinks, usePublishedPage } from "./Content";
 import Landscape from "./Landscape";
 const Admin = lazy(() => import("./Admin"));
@@ -27,7 +27,16 @@ const PublicProgrammes = lazy(() =>
 );
 import "./style.css";
 const icons = [GraduationCap, HeartHandshake, CalendarDays, Landmark];
-const ambai = externalLink(import.meta.env.VITE_AMBAI_URL);
+const ambai = hallLink(
+  import.meta.env.VITE_AMBAI_URL ||
+    (import.meta.env.DEV ? "http://localhost:5173/" : undefined),
+  import.meta.env.DEV,
+);
+const papanasam = hallLink(
+  import.meta.env.VITE_PAPANASAM_URL ||
+    (import.meta.env.DEV ? "http://localhost:5174/" : undefined),
+  import.meta.env.DEV,
+);
 function App() {
   const [l, setL] = useState(() =>
     (new URLSearchParams(location.search).get("lang") ??
@@ -160,8 +169,8 @@ function App() {
 
               {path === "/mandapams" && (
                 <div className="venues">
-                  <a href="/ambai">{pages[5][1 + l]} →</a>
-                  <a href="/papanasam">{pages[6][1 + l]} →</a>
+                  <a href={ambai ?? '/ambai'} {...(ambai ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{pages[5][1 + l]} →</a>
+                  <a href={papanasam ?? '/papanasam'} {...(papanasam ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{pages[6][1 + l]} →</a>
                 </div>
               )}
               {path === "/ambai" && ambai && (
@@ -175,10 +184,15 @@ function App() {
                   <ArrowUpRight />
                 </a>
               )}
-              {path === "/papanasam" && (
-                <a className="btn" href="/admin/pap/dashboard">
+              {path === "/papanasam" && papanasam && (
+                <a
+                  className="btn"
+                  href={papanasam}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   {l ? "பாபநாசம் நிர்வாகம்" : "Papanasam administration"}
-                  <ArrowRight />
+                  <ArrowUpRight />
                 </a>
               )}
               {!published && fallback && !about && path !== "/mandapams" && (

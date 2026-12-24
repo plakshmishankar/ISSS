@@ -104,3 +104,7 @@ Each internal transfer has two scoped checker decisions and two separately numbe
 ## Phase 11 - operational assurance
 
 Added lazy feature loading, baseline hosted response headers, an explicit separate-production build guard, automatic migration discovery in native tests, encrypted backup/offline extraction and guarded development deployment. See [readiness](PHASE11_READINESS.md) for implemented-versus-proposed gaps and [recovery](RECOVERY.md) for the actual restore boundary. No remote database or production deployment in this phase.
+
+## Independent hall applications - owner change request
+
+See [hall application boundaries](HALL_APPLICATIONS.md). Public hall navigation now opens the original Mandapam app for Ambai and the independent Papanasam copy for PAP. Separate backend/accounts/ledgers; no SSO or cross-database consolidation implied. Existing ISSS PAP direct routes are retained, not migrated or deleted.

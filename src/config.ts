@@ -18,6 +18,23 @@ export function externalLink(value?: string) {
     return;
   }
 }
+// Local application links are permitted only in development, never for public content.
+export function hallLink(value: string | undefined, development: boolean) {
+  const https = externalLink(value);
+  if (https || !development || !value) return https;
+  try {
+    const url = new URL(value);
+    if (
+      url.protocol === "http:" &&
+      ["localhost", "127.0.0.1"].includes(url.hostname) &&
+      !url.username &&
+      !url.password
+    )
+      return url.href;
+  } catch {
+    return;
+  }
+}
 export const sections = [
   [
     "education",

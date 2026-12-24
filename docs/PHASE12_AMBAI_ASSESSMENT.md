@@ -31,3 +31,7 @@ An owner-approved, sanitised read-only snapshot should contain relevant source, 
 5. Before any real cutover, require Phase 11 release-gate closure plus separate written approval for data access, migration, production deployment and cutover. Rollback must preserve bookings/payments accepted after the checkpoint; never simply overwrite live data with an older dump.
 
 **Next dependency:** authorised sanitised snapshot and confirmed assessment scope. Until then this is a planning proposal only, not a completed Ambai assessment or permission to touch the original system.
+
+## Subsequent owner-authorised source copy
+
+The owner later explicitly authorised reading the local Mandapam source, duplicating it as an independent Papanasam application, and linking both apps from ISSS. That narrow source-copy authorisation supersedes the earlier snapshot-only restriction for this task; see [hall application boundaries](HALL_APPLICATIONS.md). Original files, credentials, data and services remain unchanged. This is not an Ambai database migration, production cutover or authorisation to activate a competing Ambai booking system.

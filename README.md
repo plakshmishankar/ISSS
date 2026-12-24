@@ -9,3 +9,7 @@ No configuration needed by default. Use separate mode-specific .env examples and
 Start with [context](docs/PROJECT_CONTEXT.md), [roadmap](docs/MASTER_PLAN.md) and [handoff](docs/SESSION_CONTEXT.md). See [requirements](docs/REQUIREMENTS.md) and [phase prompts](docs/PHASE_PROMPTS.md) for scope.
 
 For the fixed Windows development URL, run `.\start.ps1` and `.\stop.ps1`. See [development Auth settings](docs/PERMISSIONS.md#fixed-local-development-auth-url).
+
+## Independent hall apps
+
+Public Ambai/Papanasam links now open the original Mandapam app (local port 5173) and its independent Papanasam copy (5174). See [hall applications](docs/HALL_APPLICATIONS.md) and [Papanasam setup](../Papanasam/README.md). Set production HTTPS destinations with `VITE_AMBAI_URL` and `VITE_PAPANASAM_URL`; loopback defaults are development-only. Papanasam still requires its own Supabase backend; existing ISSS PAP records were not moved or deleted.
