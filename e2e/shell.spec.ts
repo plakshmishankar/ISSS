@@ -692,3 +692,137 @@ test("public programme intake submits consent and responses without an admin acc
     page.getByRole("button", { name: "விண்ணப்பத்தைச் சமர்ப்பி" }),
   ).toHaveCount(0);
 });
+
+test("finance shows scoped reports and requires both consolidation grants", async ({
+  page,
+}) => {
+  await authenticate(page);
+  const scope = {
+    org: "iss",
+    rights: ["finance.view", "finance.consolidate"],
+    catalog: [],
+    delegable: [],
+    people: null,
+    history: null,
+  };
+  await page.route("**/rpc/isss_context", (route) =>
+    route.fulfill({
+      json: [scope, { ...scope, org: "pap", rights: ["finance.view"] }],
+    }),
+  );
+  await page.route("**/rpc/isss_finance_catalog", (route) =>
+    route.fulfill({ json: { accounts: [], periods: [], currency: "INR" } }),
+  );
+  await page.route("**/rpc/isss_finance_report", (route) => {
+    expect(route.request().postDataJSON().scope).toBe("iss");
+    return route.fulfill({
+      json: {
+        income: "30.12",
+        expense: "0",
+        total: 1,
+        rows: [
+          {
+            org: "iss",
+            request_id: "fixture",
+            period: "FY",
+            entry_date: "2026-05-01",
+            exact_amount: "30.12",
+            journal_no: 1,
+            debit: "cash",
+            credit: "income",
+            memo: "Synthetic gift",
+            category: "Donations",
+          },
+        ],
+        accounts: [],
+        monthly: [],
+        programmes: [],
+      },
+    });
+  });
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.goto("/admin/iss/dashboard");
+  const finance = page.locator("#trust-finance");
+  await expect(finance.getByText("₹30.12")).toBeVisible();
+  await expect(finance.getByText(/Synthetic gift/)).toBeVisible();
+  await expect(finance.getByLabel("Consolidate ISS and PAP")).toHaveCount(0);
+  await expect(
+    finance.getByRole("button", { name: "CSV", exact: true }),
+  ).toHaveCount(0);
+  await page.getByRole("button", { name: "தமிழ்" }).click();
+  await expect(
+    finance.getByRole("heading", { name: /நிதி மற்றும் அறிக்கைகள்/ }),
+  ).toBeVisible();
+});
+
+test("authorised consolidated finance exports preserve scoped totals and formats", async ({
+  page,
+}) => {
+  await authenticate(page);
+  const permissions = ["finance.view", "finance.consolidate", "finance.export"];
+  const scope = {
+    org: "iss",
+    rights: permissions,
+    catalog: permissions,
+    delegable: [],
+    people: null,
+    history: null,
+  };
+  await page.route("**/rpc/isss_context", (route) =>
+    route.fulfill({ json: [scope, { ...scope, org: "pap" }] }),
+  );
+  await page.route("**/rpc/isss_finance_catalog", (route) =>
+    route.fulfill({ json: { accounts: [], periods: [], currency: "INR" } }),
+  );
+  const exports: string[] = [];
+  await page.route("**/rpc/isss_finance_report", (route) => {
+    const params = route.request().postDataJSON();
+    if (params.filters.mode === "export") exports.push(params.scope);
+    return route.fulfill({
+      json: {
+        income: "30.12",
+        expense: "0",
+        total: 1,
+        rows: [
+          {
+            org: "iss",
+            request_id: "fixture",
+            period: "FY",
+            entry_date: "2026-05-01",
+            exact_amount: "30.12",
+            journal_no: 1,
+            debit: "cash",
+            credit: "income",
+            memo: "Synthetic gift",
+            category: "Donations",
+          },
+        ],
+        accounts: [],
+        monthly: [],
+        programmes: [],
+        transfer_pairs_eliminated: params.scope === "consolidated" ? 1 : 0,
+        unmatched_transfer_legs: 0,
+      },
+    });
+  });
+  await page.goto("/admin/iss/dashboard");
+  const finance = page.locator("#trust-finance");
+  await finance.getByLabel("Consolidate ISS and PAP").check();
+  await expect(
+    finance.locator("dl").getByText("Eliminated pairs"),
+  ).toBeVisible();
+  for (const [button, marker] of [
+    ["CSV", "30.12"],
+    ["Excel", "Excel.Sheet"],
+    ["PDF", "%PDF-"],
+  ]) {
+    const pending = page.waitForEvent("download");
+    await finance.getByRole("button", { name: button, exact: true }).click();
+    expect(
+      (await readFile((await (await pending).path())!))
+        .toString()
+        .includes(marker),
+    ).toBe(true);
+  }
+  expect(exports).toEqual(["consolidated", "consolidated", "consolidated"]);
+});

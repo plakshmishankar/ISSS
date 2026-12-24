@@ -85,3 +85,12 @@ Both migrations and welfare-intake deployed to verified sangam-dev only. Live sy
 
 Final lint, TypeScript/Vite build and Playwright 16/16 passed, including anonymous multipart intake and a decoded programme QR URL. Vite retained its large-chunk warning. Post-cleanup hosted query returned one archived fixture programme, 22 audit events, zero retained test files and zero fixture finance links.
 Final full database/unit regression on the complete migration chain: Vitest 17/17 passed (11 files), including deadline, beneficiary history, evidence access, consent and finance isolation. git diff --check passed.
+
+## Phase 10 — Finance and reconciliation
+
+Resumed from a partial build after the earlier automatic review quota interruption. Fresh lint and TypeScript/Vite build succeeded. Focused database tests exposed the existing PAP cash-entry trigger rejecting a paired leg, a reviewer fixture missing finance.view, and an ambiguous budget identifier. The guarded transfer marker now preserves the existing hall check for all normal entries; the fixture and identifier were fixed. A later PAP opening idempotency test exposed a variable/column ambiguity, corrected before migration deployment.
+
+The verified development target already had the first finance migration. Applied the two reviewed follow-ups after separate successful dry runs. All fourteen local and remote versions align. Hosted acceptance exercised the real PostgreSQL functions inside a rollback transaction with synthetic claims and records: ISS donation and membership receipt/link, welfare payment evidence and voucher, PAP scoped denial, both transfer approvals, failed second-leg rollback, idempotent execution, signed statement matches, paired reversal, consolidated elimination and exact balances, budget variance, and PAP opening plus compensating reversal. Final read verified no fixture journals, transfers or Auth users remained. No actual payments, Ambai or production writes.
+
+Local checks: lint and typecheck/build passed, with the existing Vite chunk-size warning. Focused finance database tests passed after corrections. The final regression results are recorded below.
+Final regression on all fourteen migrations and the final UI: Vitest 19/19 in 12 files, Playwright 18/18. The browser suite exercised PAP booking/payment/receipt behavior, Tamil finance labels and authorisation-sensitive CSV, Excel SpreadsheetML and PDF downloads. git diff --check passed.

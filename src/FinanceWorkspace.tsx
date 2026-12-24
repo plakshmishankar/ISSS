@@ -65,6 +65,7 @@ type Queue = {
   memo: string;
   entry_date: string;
   reason: string | null;
+  category?: string | null;
 };
 type Transfer = {
   id: string;
@@ -90,6 +91,7 @@ type Budget = {
   actual: string;
   committed: string;
   available: string;
+  variance: string;
   maker: string;
   approved: boolean | null;
   reason: string | null;
@@ -349,7 +351,7 @@ export default function FinanceWorkspace({
       receive("isss_finance_transfers", (d) =>
         setTransfers(Array.isArray(d) ? d : []),
       );
-    if (tab === "budget" || tab === "queue")
+    if (scope.org === "iss" && (tab === "budget" || tab === "queue"))
       receive("isss_finance_budgets", (d) =>
         setBudgets(Array.isArray(d) ? d : []),
       );
@@ -656,7 +658,9 @@ export default function FinanceWorkspace({
                         {t("Reconcile", "இணக்கச் சரிபார்ப்பு")}
                       </button>
                     )}
-                  {scope.org === "iss" &&
+                  {(scope.org === "iss" ||
+                    (row.category === "Opening balance" &&
+                      can("settings.manage"))) &&
                     row.org === scope.org &&
                     can("finance.reverse") &&
                     !row.transfer_id &&
@@ -700,15 +704,17 @@ export default function FinanceWorkspace({
       >
         {[
           ["report", t("Reports", "அறிக்கைகள்")],
-          ["queue", t("Trust approvals", "அறக்கட்டளை ஒப்புதல்கள்")],
+          [
+            "queue",
+            scope.org === "iss"
+              ? t("Trust approvals", "அறக்கட்டளை ஒப்புதல்கள்")
+              : t("Opening balances", "தொடக்க இருப்புகள்"),
+          ],
           ["transfers", t("Transfers", "பணமாற்றங்கள்")],
           ["budget", t("Budgets", "வரவு செலவுத் திட்டங்கள்")],
           ["setup", t("Accounts and years", "கணக்குகள் மற்றும் ஆண்டுகள்")],
         ]
-          .filter(
-            ([key]) =>
-              scope.org === "iss" || !["queue", "budget"].includes(key),
-          )
+          .filter(([key]) => scope.org === "iss" || key !== "budget")
           .map(([key, label]) => (
             <button
               key={key}
@@ -1017,18 +1023,33 @@ export default function FinanceWorkspace({
             <form
               className="trust-form"
               onSubmit={submit(async (data) => {
-                await rpc("isss_submit", {
-                  scope: "iss",
-                  token: (token.current ??= crypto.randomUUID()),
-                  fy: data.period,
-                  booked: data.date,
-                  debit_account: entryReverse.credit,
-                  credit_account: entryReverse.debit,
-                  value: entryReverse.exact_amount,
-                  description: data.reason,
-                  issue_receipt: false,
-                  original_id: entryReverse.request_id,
-                });
+                if (scope.org === "pap")
+                  await rpc("isss_finance_opening", {
+                    scope: "pap",
+                    token: (token.current ??= crypto.randomUUID()),
+                    terms: {
+                      period: data.period,
+                      date: data.date,
+                      debit: entryReverse.credit,
+                      credit: entryReverse.debit,
+                      amount: entryReverse.exact_amount,
+                      memo: data.reason,
+                      original_id: entryReverse.request_id,
+                    },
+                  });
+                else
+                  await rpc("isss_submit", {
+                    scope: "iss",
+                    token: (token.current ??= crypto.randomUUID()),
+                    fy: data.period,
+                    booked: data.date,
+                    debit_account: entryReverse.credit,
+                    credit_account: entryReverse.debit,
+                    value: entryReverse.exact_amount,
+                    description: data.reason,
+                    issue_receipt: false,
+                    original_id: entryReverse.request_id,
+                  });
                 token.current = undefined;
                 setEntryReverse(undefined);
                 setTab("queue");
@@ -1059,9 +1080,9 @@ export default function FinanceWorkspace({
           )}
         </>
       )}
-      {tab === "queue" && scope.org === "iss" && (
+      {tab === "queue" && (
         <>
-          {can("finance.create") && (
+          {scope.org === "iss" && can("finance.create") && (
             <details>
               <summary>
                 {t("New trust journal", "புதிய அறக்கட்டளைப் பதிவு")}
@@ -1149,6 +1170,75 @@ export default function FinanceWorkspace({
               </form>
             </details>
           )}
+          {scope.org === "pap" &&
+            can("finance.create") &&
+            can("settings.manage") && (
+              <form
+                className="trust-form"
+                onSubmit={submit(async (terms) => {
+                  await rpc("isss_finance_opening", {
+                    scope: "pap",
+                    token: (token.current ??= crypto.randomUUID()),
+                    terms,
+                  });
+                  token.current = undefined;
+                })}
+              >
+                <h3>
+                  {t(
+                    "Opening balance against equity",
+                    "மூலதனத்திற்கு எதிரான தொடக்க இருப்பு",
+                  )}
+                </h3>
+                <Select
+                  label={t("Financial year", "நிதி ஆண்டு")}
+                  name="period"
+                  options={periodOptions(catalog)}
+                />
+                <Text
+                  label={t(
+                    "First day of financial year",
+                    "நிதியாண்டின் முதல் நாள்",
+                  )}
+                  type="date"
+                  name="date"
+                />
+                <Select
+                  label={t("Debit account", "பற்று கணக்கு")}
+                  name="debit"
+                  options={accountOptions(catalog, [
+                    "cash",
+                    "bank",
+                    "asset",
+                    "liability",
+                    "equity",
+                  ])}
+                />
+                <Select
+                  label={t("Credit account", "வரவு கணக்கு")}
+                  name="credit"
+                  options={accountOptions(catalog, [
+                    "cash",
+                    "bank",
+                    "asset",
+                    "liability",
+                    "equity",
+                  ])}
+                />
+                <Text
+                  label={t("Amount · INR", "தொகை · INR")}
+                  type="number"
+                  name="amount"
+                />
+                <Text label={t("Memo", "குறிப்பு")} name="memo" />
+                <button disabled={busy}>
+                  {t(
+                    "Submit for independent approval",
+                    "சுயாதீன ஒப்புதலுக்குச் சமர்ப்பி",
+                  )}
+                </button>
+              </form>
+            )}
           <h3>
             {t("Approval and execution queue", "ஒப்புதல் மற்றும் செயலாக்க வரிசை")}
           </h3>
@@ -1161,35 +1251,45 @@ export default function FinanceWorkspace({
               ]}
               empty="—"
             >
-              {queue.map((row) => (
-                <tr key={row.request_id}>
-                  <th scope="row">
-                    {row.entry_date} · {row.memo}
-                  </th>
-                  <td>{row.amount}</td>
-                  <td>
-                    {row.approved === null
-                      ? t("Awaiting approval", "ஒப்புதல் நிலுவை")
-                      : row.approved
-                        ? t("Approved", "ஒப்புதல் பெற்றது")
-                        : t("Rejected", "நிராகரிக்கப்பட்டது")}
-                    {row.approved === null &&
-                      row.maker !== self &&
-                      (can("finance.approve") || can("finance.reject")) && (
+              {queue
+                .filter(
+                  (row) =>
+                    scope.org === "iss" ||
+                    row.category === "Opening balance" ||
+                    row.category === "Opening reversal",
+                )
+                .map((row) => (
+                  <tr key={row.request_id}>
+                    <th scope="row">
+                      {row.entry_date} · {row.memo}
+                    </th>
+                    <td>{row.amount}</td>
+                    <td>
+                      {row.approved === null
+                        ? t("Awaiting approval", "ஒப்புதல் நிலுவை")
+                        : row.approved
+                          ? t("Approved", "ஒப்புதல் பெற்றது")
+                          : t("Rejected", "நிராகரிக்கப்பட்டது")}
+                      {row.approved === null &&
+                        row.maker !== self &&
+                        (can("finance.approve") || can("finance.reject")) && (
+                          <button onClick={() => setApprove(row)}>
+                            {t("Review entry", "பதிவை மதிப்பாய்வு செய்")}
+                          </button>
+                        )}
+                      {row.approved && can("finance.execute") && (
                         <button onClick={() => setApprove(row)}>
-                          {t("Review entry", "பதிவை மதிப்பாய்வு செய்")}
+                          {row.payment
+                            ? t(
+                                "Record payment and post",
+                                "செலுத்தலைப் பதிவு செய்",
+                              )
+                            : t("Post journal", "பேரேட்டில் பதிவு செய்")}
                         </button>
                       )}
-                    {row.approved && can("finance.execute") && (
-                      <button onClick={() => setApprove(row)}>
-                        {row.payment
-                          ? t("Record payment and post", "செலுத்தலைப் பதிவு செய்")
-                          : t("Post journal", "பேரேட்டில் பதிவு செய்")}
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              ))}
+                    </td>
+                  </tr>
+                ))}
             </Table>
           </div>
           {approve && (
@@ -1207,7 +1307,7 @@ export default function FinanceWorkspace({
                       ? "Budget exception: " + data.note
                       : data.note;
                     await rpc("isss_decide", {
-                      scope: "iss",
+                      scope: scope.org,
                       token: approve.request_id,
                       accept: action === "approve",
                       note,
@@ -1237,7 +1337,7 @@ export default function FinanceWorkspace({
                     uploaded.current = undefined;
                   } else
                     await rpc("isss_post", {
-                      scope: "iss",
+                      scope: scope.org,
                       token: approve.request_id,
                     });
                   setApprove(undefined);
@@ -1617,7 +1717,8 @@ export default function FinanceWorkspace({
                 t("Allocated", "ஒதுக்கீடு"),
                 t("Committed", "உறுதி"),
                 t("Actual", "உண்மைச் செலவு"),
-                t("Available / variance", "மீதம் / வேறுபாடு"),
+                t("Available", "மீதம்"),
+                t("Budget variance", "நிதி வேறுபாடு"),
               ]}
               empty="—"
             >
@@ -1669,6 +1770,7 @@ export default function FinanceWorkspace({
                   <td>{b.committed}</td>
                   <td>{b.actual}</td>
                   <td>{b.available}</td>
+                  <td>{b.variance}</td>
                 </tr>
               ))}
             </Table>

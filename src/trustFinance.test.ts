@@ -221,6 +221,56 @@ test("transfers post and reverse both legs atomically with independently scoped 
           "update isss.finance_transfer_postings set reference='tamper'",
         ),
       ).rejects.toThrow(/Append only/);
+      await operator.query(
+        "select public.isss_finance_setup('pap','account',$1)",
+        [{ code: "capital", label: "PAP equity", kind: "equity" }],
+      );
+      const makeOpening = (token: string, terms: object) =>
+        one(
+          operator,
+          "select public.isss_finance_opening('pap',$1,$2) result",
+          [token, terms],
+        );
+      const openingDraft = {
+        period: "FY",
+        date: "2026-01-01",
+        debit: "cash",
+        credit: "capital",
+        amount: "125.50",
+        memo: "PAP fixture opening",
+      };
+      const rejected = await makeOpening(randomUUID(), openingDraft);
+      await reviewer.query(
+        "select public.isss_decide('pap',$1,false,'Reject fixture before correction')",
+        [rejected],
+      );
+      const opening = await makeOpening(randomUUID(), openingDraft);
+      await expect(makeOpening(randomUUID(), openingDraft)).rejects.toThrow(
+        /Opening balance already requested/,
+      );
+      await reviewer.query(
+        "select public.isss_decide('pap',$1,true,'Opening checked')",
+        [opening],
+      );
+      await operator.query("select public.isss_post('pap',$1)", [opening]);
+      expect((await report("pap", { account: "cash" })).accounts).toMatchObject(
+        [{ closing: "125.50" }],
+      );
+      const correction = await makeOpening(randomUUID(), {
+        ...openingDraft,
+        date: month,
+        debit: "capital",
+        credit: "cash",
+        original_id: opening,
+      });
+      await reviewer.query(
+        "select public.isss_decide('pap',$1,true,'Opening reversal checked')",
+        [correction],
+      );
+      await operator.query("select public.isss_post('pap',$1)", [correction]);
+      expect((await report("pap", { account: "cash" })).accounts).toMatchObject(
+        [{ closing: "0.00" }],
+      );
     },
   );
 }, 90000);
@@ -229,6 +279,9 @@ test("budget approvals constrain spending and payment evidence produces a scoped
   await withDatabase(
     async ({ clients: [owner, operator, reviewer, hall], a, p }) => {
       await hall.query("select set_config('mock.uid',$1,false)", [p]);
+      await owner.query(
+        "update isss.assignments set rights=array_append(rights,'finance.view') where person=(select id from auth.users where email='b@example.test') and org='iss'",
+      );
       const one = async (c: typeof owner, sql: string, args: unknown[] = []) =>
         (await c.query(sql, args)).rows[0].result;
       for (const [code, kind] of [
@@ -300,7 +353,7 @@ test("budget approvals constrain spending and payment evidence produces a scoped
           date: "2026-01-01",
           opening: true,
         }),
-      ).rejects.toThrow(/unique/);
+      ).rejects.toThrow(/Opening balance already requested/);
       await reviewer.query(
         "select public.isss_decide('iss',$1,true,'Opening balances')",
         [opening],

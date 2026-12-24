@@ -1,6 +1,6 @@
 # sangam-dev migration history
 
-**Current status:** The four historical entries were repaired. All eleven local versions match the remote ledger through [`202612240006_welfare_beneficiary.sql`](../supabase/migrations/202612240006_welfare_beneficiary.sql). No repair or deployment is pending.
+**Current status:** The four historical entries were repaired. All fourteen local versions match the remote ledger through [`202612240009_pap_opening_balances.sql`](../supabase/migrations/202612240009_pap_opening_balances.sql). No repair or deployment is pending.
 
 Historical read-only audit, 2026-12-24. Target: **sangam-dev** (`seazofttgbqqbvtkcykr`, PostgreSQL 17.12). At the time of this audit, the remote history contained only `202612230001` and `202612230002`. The table below describes the pre-repair state.
 
@@ -76,3 +76,20 @@ supabase db push --remote=$ref --skip-vault
 supabase functions deploy welfare-intake --remote=$ref --use-api --no-verify-jwt
 supabase migration list --remote=$ref
 ```
+
+## Phase 10 — Trust finance (deployed)
+
+[202612240007_trust_finance.sql](../supabase/migrations/202612240007_trust_finance.sql) was already recorded on resumption. [202612240008_hall_transfer_guard.sql](../supabase/migrations/202612240008_hall_transfer_guard.sql) integrates the paired transfer marker with the hall guard and fixes budget approval identifier resolution. [202612240009_pap_opening_balances.sql](../supabase/migrations/202612240009_pap_opening_balances.sql) adds controlled PAP opening entries, compensating corrections and budget variance. Both follow-ups were applied only to sangam-dev. No repair, Edge Function deployment or new secret is required.
+
+For approved development migration operations, from the ISSS checkout:
+
+```powershell
+$ref = 'seazofttgbqqbvtkcykr'
+supabase migration list --remote=$ref
+supabase db push --remote=$ref --skip-vault --dry-run
+# Stop unless the dry run lists only the reviewed Phase 10 migration(s).
+supabase db push --remote=$ref --skip-vault
+supabase migration list --remote=$ref
+```
+
+All Phase 10 migrations are already recorded; do not replay them. No production deployment was performed.

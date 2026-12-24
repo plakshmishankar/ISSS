@@ -96,3 +96,9 @@ Use individual ISS checkboxes for members, committee, meetings and documents. Vi
 ### Phase 09 permissions
 
 ISS programme checkboxes do not grant access to applications on their own. A current programme assignment or named coordinator is required. Coordinators/caseworkers with the appropriate checkboxes can enter and assess applications; an assigned reviewer with approve/reject rights must be independent of intake and assessment. Programme publication likewise needs an assigned independent approver. Download policy checks the programme assignment and retention on every access. Exports require programmes.export and exclude names, contact details, answers, and document keys. A coordinator requires programmes.execute plus finance.view and finance.create to queue a disbursement. Committee titles and PAP permissions do not confer any welfare rights.
+
+### Phase 10 finance capabilities
+
+Finance actions retain the individual view, create, approve/reject, execute, reverse, edit (statement matching), print and export checkboxes. Setup and PAP opening requests also require settings.manage. Independent reviewers cannot approve their own requests. Payment evidence requires finance.view and finance.execute for its organisation and is served from a private Storage bucket. No role, office or programme title grants finance permissions.
+
+Paired transfer requests and posting require authority in both ISS and PAP; each approval is checked within its own organisation. Consolidated reports require finance.view and the new finance.consolidate checkbox in both organisations. Consolidated exports or print also require that operation in both. The new consolidation checkbox is not automatically granted; use an explicitly approved, audited operator grant for the first delegator and then normal individual assignments. Acceptance used temporary grants inside a rolled-back test only.
