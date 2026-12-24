@@ -110,3 +110,13 @@ Production acceptance remains open for documented functional gaps, obsolete-key 
 ## Phase 12 - proposal-only planning started at owner request
 
 Owner requested finishing Phase 11 and moving forward. Prepared the [Ambai assessment proposal](PHASE12_AMBAI_ASSESSMENT.md), preserving release blockers. No authorised sanitised snapshot supplied; legacy-specific assessment cannot proceed. No original-system access is authorised by this planning step.
+
+## Owner change request - independent Papanasam Mandapam
+
+Explicitly authorised by the owner: read Mandapam source, duplicate the application as standalone Papanasam, and connect ISSS hall links to the original Ambai app and the new copy. Created the sibling Papanasam project from 124 selected application/source/configuration files; no source environment, Git history, linked projects, operational data or scheduled production jobs copied. Original Mandapam commit 29e66dd remained clean before/after.
+
+Changed ISSS public hall cards and information-page administration links to independent destinations. Added VITE_PAPANASAM_URL; development defaults are localhost:5173 and localhost:5174, with explicit HTTPS-only production destinations. Independent loopback handling does not relax CMS URL validation. Existing ISSS PAP records/direct workspaces retained, not migrated. See [hall applications](HALL_APPLICATIONS.md).
+
+ISSS lint/typecheck and test-mode build passed; focused link unit test file 8/8; full browser regression 24/24 (3.1 minutes). Full final database/unit results are recorded in the build log. Papanasam static migration consistency, bilingual identity and launcher syntax passed. Its dependency installation stalled, then the offline retry failed EBUSY on the new node_modules/@supabase/phoenix/priv directory. Stopped after two attempts. Papanasam lint/typecheck/unit/build/server startup were not executed; no hosted verification. Next: resolve this new checkout's install lock, run its tests, then configure a new independent Papanasam backend/administrator. No original/production writes, payments, Git commit or push.
+
+Final regression limitation: the full npx vitest run --no-file-parallelism reported a failure in src/trust.test.ts after 37.5 seconds, then stopped making progress without a complete error report. The stalled run was interrupted; it is NOT recorded as passed. Cause remains unresolved. The focused config tests (8/8), full 24-test browser suite, lint/typecheck and test-mode build passed independently. Do not equate the source-copy/linking delivery with complete native regression or a working hosted Papanasam backend.
