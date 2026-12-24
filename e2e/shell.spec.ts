@@ -47,6 +47,10 @@ test("scoped matrix, template limits and current-grant refresh", async ({
   await page.route("http://127.0.0.1:54321/**", (route) => {
     const req = route.request();
     const user = { id: "manager", email: "manager@example.test", factors: [] };
+    if (req.url().endsWith("isss_trust_list"))
+      return route.fulfill({ json: { total: 0, rows: [] } });
+    if (req.url().endsWith("isss_trust_dashboard"))
+      return route.fulfill({ json: {} });
     const scope = {
       org: "iss",
       rights: ["users.manage", "members.view"],
@@ -75,7 +79,9 @@ test("scoped matrix, template limits and current-grant refresh", async ({
     });
   });
   await page.goto("/admin/iss/dashboard");
-  await expect(page.getByText("Members", { exact: true })).toBeVisible({
+  await expect(
+    page.getByRole("heading", { name: "Membership", exact: true }),
+  ).toBeVisible({
     timeout: 15000,
   });
   await page.getByLabel("Manage user").selectOption("other");
@@ -89,7 +95,9 @@ test("scoped matrix, template limits and current-grant refresh", async ({
   revoked = true;
   await page.evaluate(() => window.dispatchEvent(new Event("focus")));
   await expect(page.getByText("Access denied")).toBeVisible();
-  await expect(page.getByText("Members", { exact: true })).toHaveCount(0);
+  await expect(
+    page.getByRole("heading", { name: "Membership", exact: true }),
+  ).toHaveCount(0);
 });
 async function authenticate(page: Page) {
   await page.addInitScript(() => {
@@ -521,4 +529,71 @@ test("event promotion exports PNG/PDF and the QR resolves to the published revis
   await expect(
     page.getByRole("button", { name: "Register", exact: true }),
   ).toHaveCount(0);
+});
+
+test("trust membership profile is scoped, printable and usable in Tamil on mobile", async ({
+  page,
+}) => {
+  await authenticate(page);
+  const scope = {
+    org: "iss",
+    rights: ["members.view", "members.print"],
+    catalog: ["members.view", "members.print"],
+    people: null,
+    history: null,
+  };
+  await page.route("**/rpc/isss_context", (route) =>
+    route.fulfill({ json: [scope] }),
+  );
+  await page.route("**/rpc/isss_trust_dashboard", (route) =>
+    route.fulfill({
+      json: { members: { total: 1, active: 1, new: 1 }, approvals: 0 },
+    }),
+  );
+  await page.route("**/rpc/isss_trust_list", (route) => {
+    expect(route.request().postDataJSON().entity).toBe("members");
+    return route.fulfill({
+      json: {
+        total: 1,
+        rows: [
+          {
+            id: "fixture",
+            kind: "members",
+            title: "Synthetic member",
+            member_number: 7,
+            category: "Ordinary",
+            status: "active",
+            starts: "2025-01-01",
+            ends: null,
+            details: { family: "Synthetic family" },
+          },
+        ],
+      },
+    });
+  });
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.goto("/admin/iss/dashboard");
+  const workspace = page.locator("#trust-operations");
+  await expect(
+    workspace.getByRole("button", { name: "Export report" }),
+  ).toHaveCount(0);
+  await expect(
+    workspace.getByRole("button", { name: "New record" }),
+  ).toHaveCount(0);
+  await workspace
+    .getByRole("button", { name: "ISS-7 · Synthetic member" })
+    .click();
+  await expect(workspace.getByText("Synthetic family")).toBeVisible();
+  await expect(
+    workspace.getByRole("button", { name: "Print details" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "தமிழ்" }).click();
+  await expect(
+    workspace.getByRole("heading", { name: "அறக்கட்டளை நிர்வாகம்" }),
+  ).toBeVisible();
+  expect(
+    await workspace.evaluate(
+      (element) => element.scrollWidth <= element.clientWidth + 1,
+    ),
+  ).toBe(true);
 });

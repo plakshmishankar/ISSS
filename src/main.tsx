@@ -17,6 +17,7 @@ import { pages, Blocks, SiteLinks, usePublishedPage } from "./Content";
 import Landscape from "./Landscape";
 import Admin from "./Admin";
 import { PublicEvents } from "./Events";
+import { PublicCommittee } from "./Trust";
 import "./style.css";
 const icons = [GraduationCap, HeartHandshake, CalendarDays, Landmark];
 const ambai = externalLink(import.meta.env.VITE_AMBAI_URL);
@@ -182,6 +183,7 @@ function App() {
             <PublicEvents l={l} slug={path.split("/")[2]} />
           </div>
         )}
+        {about && <PublicCommittee l={l} />}
         {published && (
           <section className="wrap">
             <Blocks blocks={published.blocks} />

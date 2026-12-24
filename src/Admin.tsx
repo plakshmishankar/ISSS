@@ -11,6 +11,7 @@ import {
 import Access from "./Access";
 import Publisher from "./Publisher";
 import { EventsAdmin } from "./Events";
+import Trust from "./Trust";
 import Cashbook from "./Cashbook";
 import Hall from "./Hall";
 import { Directory } from "./Directory";
@@ -452,6 +453,14 @@ export default function Admin({
             {scope.org === "iss" && scope.rights.includes("events.view") && (
               <a href="#events">{l ? "நிகழ்வுகள்" : "Events"}</a>
             )}
+            {scope.org === "iss" &&
+              scope.rights.some((right) =>
+                /^(members|committee|meetings|documents)\.view$/.test(right),
+              ) && (
+                <a href="#trust-operations">
+                  {l ? "அறக்கட்டளை நிர்வாகம்" : "Trust operations"}
+                </a>
+              )}
             {home}
           </nav>
         )}
@@ -505,6 +514,12 @@ export default function Admin({
         {scope.org === "iss" && scope.rights.includes("events.view") && (
           <EventsAdmin scope={scope} l={l} />
         )}
+        {scope.org === "iss" &&
+          scope.rights.some((right) =>
+            /^(members|committee|meetings|documents)\.view$/.test(right),
+          ) && (
+            <Trust key={session.id + scope.rights.join()} scope={scope} l={l} />
+          )}
         <Access
           key={session.id + JSON.stringify(scopes)}
           scopes={scopes}

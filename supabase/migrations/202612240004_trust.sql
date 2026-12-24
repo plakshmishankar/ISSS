@@ -83,6 +83,8 @@ begin
  target:=nullif(payload->>'id','')::uuid;
  if target is not null then
    select * into strict r from isss.trust_records where org='iss' and id=target and kind=entity for update;
+   if entity='documents' and coalesce(r.details->>'meeting','')<>'' and not public.isss_can('iss','meetings.view')
+   then raise exception 'Denied'; end if;
    if r.version is distinct from (payload->>'version')::integer then raise exception 'Stale record'; end if;
  end if;
  if action='save' then
@@ -139,7 +141,7 @@ begin
  with eligible as (
   select r.* from isss.trust_records r where r.org='iss' and r.kind=entity
   and (entity<>'documents' or coalesce(r.details->>'meeting','')='' or public.isss_can('iss','meetings.view'))
-  and (state='' or r.status=state or (state='expired' and r.kind='members' and r.ends<current_date))
+  and (state='' or state=case when r.kind='members' and r.status='active' and r.ends<current_date then 'expired' else r.status end)
   and (term='' or position(lower(term) in lower(r.title||' '||r.category))>0 or r.member_number::text=term
     or r.parent::text=term or r.details->>'meeting'=term)
  ), paged as (
@@ -158,7 +160,7 @@ language sql stable security definer set search_path='' as $$
  select jsonb_strip_nulls(jsonb_build_object(
  'members',case when public.isss_can('iss','members.view') then (select jsonb_build_object(
     'total',count(*),'active',count(*) filter(where status='active' and (ends is null or ends>=current_date)),
-    'new',count(*) filter(where starts>=current_date-30)) from isss.trust_records where kind='members') end,
+    'new',count(*) filter(where starts between current_date-30 and current_date)) from isss.trust_records where kind='members') end,
  'meetings',case when public.isss_can('iss','meetings.view') then (select count(*) from isss.trust_records
    where kind='meetings' and starts>=current_date and status not in ('archived','draft')) end,
  'committee',case when public.isss_can('iss','committee.view') then (select count(*) from isss.trust_records

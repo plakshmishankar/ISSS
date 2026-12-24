@@ -383,3 +383,18 @@ button:disabled {
 .event-gallery img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 .event-promo canvas { display: block; width: min(100%, 36rem); height: auto; margin-block: 1rem; }
 .event-promo a { overflow-wrap: anywhere; }
+
+.trust-metrics, .trust-tools, .trust-tabs { display:flex; flex-wrap:wrap; gap:.75rem; align-items:center; }
+.trust-metrics > div { flex:1 1 9rem; padding:.75rem; border:1px solid currentColor; border-radius:.4rem; }
+.trust-metrics dd { margin:0; font-size:1.6rem; font-weight:700; }
+.trust-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap:.75rem; }
+.trust-form h3 { grid-column:1/-1; }
+.trust-profile dd { white-space:pre-wrap; overflow-wrap:anywhere; }
+.trust-profile button, .trust-tools button, .trust-tabs button { margin:.2rem; }
+.trust-tabs [aria-pressed=true] { border:2px solid currentColor; font-weight:700; }
+@media print {
+  body.trust-printing * { visibility:hidden; }
+  body.trust-printing .trust-profile, body.trust-printing .trust-profile * { visibility:visible; }
+  body.trust-printing .trust-profile { position:absolute; inset:0 auto auto 0; width:100%; }
+  body.trust-printing .trust-profile :is(button,input,form) { display:none; }
+}
