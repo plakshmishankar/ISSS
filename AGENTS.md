@@ -1,10 +1,12 @@
 # ISSS working rules
 
-Read docs/PROJECT_CONTEXT.md, docs/PROGRESS.md, docs/SESSION_CONTEXT.md and the approved section of docs/MASTER_PLAN.md. Work one phase at a time; stop for approval at each gate. Keep changes targeted and follow the user's global development instructions.
+Read docs/PROJECT_CONTEXT.md and docs/PROGRESS.md at task start, then only the relevant section of docs/MASTER_PLAN.md. Consult docs/ARCHITECTURE.md, docs/OPERATIONS.md or docs/REQUIREMENTS.md only when needed. Work one approved scope at a time; stop at phase gates. Keep changes targeted and follow the user's global development instructions.
 
 Verify git rev-parse --show-toplevel resolves to this ISSS checkout before changes. Never inspect or modify the original Ambai checkout, service, credentials, data or deployment. Only inventory an explicitly authorised sanitised snapshot. No AMB writes or competing bookings. Never inherit linked projects or environment files.
 
-Use synthetic fixtures and verified isolated targets. Stop on unknown targets. Keep secrets server-side. Require separate approval for destructive database actions, production changes and pushes. Run affected tests and full regression for shared changes; record commands, results, blockers and next task in progress and handoff. Do not mark untested gates passed.
+Use synthetic fixtures and verified isolated targets. Stop on unknown targets. Keep secrets server-side. Require separate approval for destructive database actions, production changes and pushes. Run affected tests and full regression for shared business changes; record results/blockers in docs/PROGRESS.md and current handoff in docs/PROJECT_CONTEXT.md. Do not mark untested gates passed.
+
+Keep docs limited to the six essentials above. Consolidate current facts instead of appending repeated history. Do not create separate build logs, session files or per-phase reports unless the user requests them. Preserve original requirements and unresolved acceptance/security/recovery obligations; use Git for historical detail.
 
 ## Owner-authorised independent hall apps (2026-12-24)
 

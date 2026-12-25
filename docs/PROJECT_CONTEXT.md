@@ -1,34 +1,32 @@
-# ISSS context
+# Project context
 
-New trust portal, not an Ambai upgrade. ISS = trust; PAP = Papanasam, first operational hall; AMB = external link only, no live data. Codes are configurable labels, not security identifiers. No approved snapshot supplied; no legacy rules verified or copied.
+Read this and [progress](PROGRESS.md) when resuming. Read only the relevant [plan](MASTER_PLAN.md) section next; consult [architecture](ARCHITECTURE.md), [operations](OPERATIONS.md) or [original requirements](REQUIREMENTS.md) only as needed. Do not load all documentation for a routine fix.
 
-[Architecture](ARCHITECTURE.md) · [Access](PERMISSIONS.md) · [Backlog](MASTER_PLAN.md) · [Progress](PROGRESS.md) · [Handoff](SESSION_CONTEXT.md)
+## Product and boundaries
 
-The local name ISSS supersedes the initial directory request. The supplied brief ends at Phase 05's heading. Later tasks derive from the functional requirements and phase prompts; the design below is proposed, not confirmed business policy.
+- ISSS is the bilingual trust portal: CMS/events/promotions, membership/governance, welfare, explicit user permissions and finance. React/Vite/TypeScript, Supabase PostgreSQL/Auth/Storage, Vitest/Playwright; no paid infrastructure assumed.
+- ISS and the retained embedded PAP workspace have independent grants, records, ledgers and sequences. AMB is external-link-only inside ISSS; no local Ambai booking writer or ledger.
+- Owner explicitly authorised copying Mandapam source into sibling Papanasam, rebranded but functionally equivalent. Original Mandapam remains read-only. No original credentials, environment files, linked metadata or business data may be copied.
+- Separate Papanasam needs its own Supabase project/accounts; never connect it to Ambai or sangam-dev. Existing embedded ISSS PAP data/routes were preserved. There is no SSO or automatic independent-app consolidation.
 
-## Decisions needed before use
+## Verified targets and local URLs
 
-- Foundation/public: trustees to supply official Tamil name, reviewed translations, logo, colours, public contacts, photos and verified HTTPS Ambai destination. Hide unset links; no guessed URLs.
-- Identity: confirm first administrator, delegated scopes, MFA recovery and approval authorities before provisioning.
-- Hall: confirm timezone, bookable resources, slot boundaries, hold expiry, member evidence, charges and cancellation/refund schedule. Synthetic examples only until confirmed.
-- Finance: treasurer to confirm currency, rounding, fiscal year, numbering/reset rules, opening balances, account mappings, approval thresholds and receipt requirements.
-- Welfare: confirm consent, reviewer assignments, allowed documents, retention and deletion obligations before collection.
-- Release: confirm GitHub owner, separate project IDs, domains, region, backup objectives, hosting limits and budget. No paid services assumed.
+| App | Location | Local URL / backend |
+|---|---|---|
+| ISSS | This checkout | http://127.0.0.1:4173/; development sangam-dev, ref `seazofttgbqqbvtkcykr` |
+| Ambai | [Mandapam](../../Mandapam/) | http://localhost:5173/; original configuration untouched |
+| Papanasam | [Papanasam](../../Papanasam/) | http://localhost:5174/; separate backend not yet configured |
 
-The Phase 06 integration target is sangam-dev (seazofttgbqqbvtkcykr). The permanent administrator identity has been confirmed by the owner; live bootstrap and login are still pending. See [handoff](SESSION_CONTEXT.md).
+ISSS Ambai cards/footer/admin button navigate directly to Mandapam in the same tab. Papanasam links open its independent app. `VITE_AMBAI_URL` and `VITE_PAPANASAM_URL` override development loopback defaults; production requires explicit HTTPS destinations. No tokens are appended. Last Ambai endpoint check was unreachable; start its existing launcher before use.
 
-Local development uses http://127.0.0.1:4173 and the /admin Auth callback. The ISSS PowerShell start/stop scripts pin that origin. See [Auth configuration](PERMISSIONS.md#fixed-local-development-auth-url).
+## Current handoff
 
-Development only: verified that the confirmed permanent administrator has full active ISS and PAP assignments and an AAL2 session. Public signup was disabled; fixture-based live acceptance remains open.
+- Phase 10 accepted; Phase 11 local assurance delivered but production release gate remains open. Phase 12 is proposal-only, not migration/cutover approval. Latest authorised change is independent hall apps/direct Ambai navigation.
+- Papanasam source is copied; install stalled, then offline retry failed Windows `EBUSY` on `node_modules/@supabase/phoenix/priv`. Further retries stopped. New-app lint/typecheck/tests/build/startup remain unverified. Next: resolve its dependency lock, validate locally, then configure a new owner-approved backend/admin; see [Papanasam setup](../../Papanasam/README.md).
+- Latest ISSS full native regression reported a trust-test failure and stalled; cause unresolved. Earlier successful restore/regression evidence is historical, not a current full pass. Latest affected-link checks passed; see [progress](PROGRESS.md).
+- Last recorded hosted ledger: fourteen migrations through `202612240009`. Local `202612240010_event_intake_limit.sql` is not deployed. Verify actual remote state before any operation; do not replay/repair migrations blindly.
+- No production deployment, real payment or legacy migration was performed in this work.
 
-Development now uses password-first login with optional MFA. The permanent Auth account and grants were preserved. Administrator provisioning replaces SMTP as the required acceptance path; invitation and recovery email delivery are tracked separately.
+## Decisions still required
 
-The revised Phase 06 password-first acceptance passed in sangam-dev without SMTP. Optional email delivery remains deferred.
-
-Phase 08 trust administration is deployed and verified on sangam-dev only. Membership and committee records never create login accounts or confer permissions. Member receipts reference the existing ISS ledger. No Phase 09 work before explicit approval.
-
-Phase 09 is deployed and verified in sangam-dev using synthetic fixtures. Public intake does not create login accounts. Programme assignments apply on every case and document access. Before any production pilot, the trust must approve programme-specific consent wording, retention periods, and staff responsibility for information requests and expired records.
-
-Phase 10 reuses the existing ISS/PAP accounting system. Confirm chart labels, year boundaries, opening balances, evidence retention and budget exceptions before operational use. The development proof used only rolled-back synthetic accounting; no bank/payment integration or automatic consolidation grants.
-
-Owner-approved architecture change: Papanasam is now an independent copy of Mandapam, linked alongside the original Ambai app from ISSS. See [hall applications](HALL_APPLICATIONS.md). Original Mandapam remains unchanged; no credentials/data copied. New Papanasam Supabase backend is still required. Existing ISSS PAP records remain preserved; no automatic cross-app consolidation.
+Approve official branding/Tamil copy/photos/contacts, hall rates/time/refund rules, finance year/currency/openings/account mappings/approval policies, welfare consent/retention/responsibilities, production domains/project/MFA/recovery, key-revocation evidence, backup destination/schedule/RPO/RTO and owner UAT. Copied Mandapam defaults are not confirmed Papanasam policy. Follow the [release backlog](MASTER_PLAN.md#release-backlog); do not infer acceptance from implementation.
